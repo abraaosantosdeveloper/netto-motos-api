@@ -5,7 +5,7 @@ const envSchema = z.object({
     DB_URL: z.url(),
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
     ORIGENS_PERMITIDAS: z.string()
-        .default('https://nettomotos.com.br,https://www.nettomotos.com.br')
+        .default('https://nettomotos.com.br,https://www.nettomotos.com.br,https://administracao.nettomotos.com.br')
         .transform((lista) => lista.split(',').map((origem) => origem.trim())),
     WHATSAPP_LOJA: z.string().regex(/^\d{12,13}$/, 'Use só dígitos, com 55 e DDD'),
     SEGREDO_ACESSOS: z.string().min(32),

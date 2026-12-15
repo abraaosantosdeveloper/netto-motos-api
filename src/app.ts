@@ -41,6 +41,16 @@ const OPCOES_DE_LOG: FastifyServerOptions['logger'] = {
 }
 
 // Erros do Fastify, dos plugins e do Ajv vêm em inglês e com detalhes internos: só o erro de negócio mostra a própria mensagem
+// Navegador de outra origem é barrado antes de qualquer rota. Sem cabeçalho Origin (navegação direta, curl) a requisição segue,
+// porque só o navegador envia Origin, e o painel continua protegido pela sessão
+async function recusarOrigemDesconhecida(request: FastifyRequest, reply: FastifyReply) {
+    const origem = request.headers.origin
+
+    if (origem === undefined || env.ORIGENS_PERMITIDAS.includes(origem)) return
+
+    return reply.code(403).send({ mensagem: 'Origem não permitida' })
+}
+
 function mensagemDoErro(erro: FastifyError, status: number) {
     if (status >= 500) return MENSAGEM_DE_ERRO_INTERNO
     if (ehErroDeNegocio(erro)) return erro.message
@@ -65,6 +75,8 @@ export async function construirApp() {
         ajv: { customOptions: { removeAdditional: false } },
     })
 
+    // Antes do CORS, para que nem o preflight de outra origem seja respondido
+    app.addHook('onRequest', recusarOrigemDesconhecida)
     await app.register(cookie)
     await app.register(helmet, { contentSecurityPolicy: POLITICA_DE_CONTEUDO })
     await app.register(cors, { origin: env.ORIGENS_PERMITIDAS })

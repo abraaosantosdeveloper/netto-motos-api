@@ -15,12 +15,32 @@ afterEach(() => app.close())
 afterAll(fecharBanco)
 
 describe('CORS', () => {
-    it('libera só as origens do site', async () => {
+    it('libera as origens do site', async () => {
         const permitida = await app.inject({ method: 'GET', url: '/api/saude', headers: { origin: 'https://nettomotos.com.br' } })
-        const estranha = await app.inject({ method: 'GET', url: '/api/saude', headers: { origin: 'https://site-malicioso.com' } })
 
+        expect(permitida.statusCode).toBe(200)
         expect(permitida.headers['access-control-allow-origin']).toBe('https://nettomotos.com.br')
-        expect(estranha.headers['access-control-allow-origin']).toBeUndefined()
+    })
+
+    it('recusa com 403 a origem desconhecida, inclusive no preflight', async () => {
+        const origin = 'https://site-malicioso.com'
+        const leitura = await app.inject({ method: 'GET', url: '/api/saude', headers: { origin } })
+        const preflight = await app.inject({
+            method: 'OPTIONS',
+            url: '/api/admin/login',
+            headers: { origin, 'access-control-request-method': 'POST' },
+        })
+
+        expect(leitura.statusCode).toBe(403)
+        expect(leitura.json()).toEqual({ mensagem: 'Origem não permitida' })
+        expect(leitura.headers['access-control-allow-origin']).toBeUndefined()
+        expect(preflight.statusCode).toBe(403)
+    })
+
+    it('sem o cabeçalho Origin, a requisição segue normal', async () => {
+        const resposta = await app.inject({ method: 'GET', url: '/api/saude' })
+
+        expect(resposta.statusCode).toBe(200)
     })
 })
 
