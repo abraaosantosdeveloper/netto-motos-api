@@ -1,0 +1,87 @@
+// Listas fixas do painel: categorias, marcas e os campos da ficha técnica de cada categoria.
+// Precisam bater com src/modules/veiculos/categorias.ts e com os schemas da API (campo a mais = 400).
+
+export const CATEGORIAS = {
+  moto: { nome: 'Moto nova' },
+  bike_eletrica: { nome: 'Bike elétrica' },
+  carro: { nome: 'Carro usado' },
+}
+
+export const MARCAS = {
+  shineray: 'Shineray',
+  honda: 'Honda',
+  yamaha: 'Yamaha',
+  chevrolet: 'Chevrolet',
+  volkswagen: 'Volkswagen',
+  fiat: 'Fiat',
+  ford: 'Ford',
+  renault: 'Renault',
+  toyota: 'Toyota',
+  hyundai: 'Hyundai',
+  jeep: 'Jeep',
+  peugeot: 'Peugeot',
+  nissan: 'Nissan',
+}
+
+/**
+ * Marcas que aparecem no cadastro para cada categoria. Para mudar o que a loja vende, ajuste só esta lista.
+ * Motos: confirmar com o cliente se trabalha com Honda e Yamaha (14/12, por enquanto ficam).
+ */
+export const MARCAS_POR_CATEGORIA = {
+  moto: ['shineray', 'honda', 'yamaha'],
+  bike_eletrica: ['shineray'],
+  carro: ['chevrolet', 'volkswagen', 'fiat', 'ford', 'renault', 'toyota', 'hyundai', 'jeep', 'peugeot', 'nissan', 'honda'],
+}
+
+/** { slug: nome } só das marcas da categoria, na ordem da lista acima. */
+export const marcasDaCategoria = (categoria) => Object.fromEntries(MARCAS_POR_CATEGORIA[categoria].map((slug) => [slug, MARCAS[slug]]))
+
+const COMBUSTIVEIS_DA_MOTO = { gasolina: 'Gasolina', flex: 'Flex' }
+const COMBUSTIVEIS_DO_CARRO = { flex: 'Flex', gasolina: 'Gasolina', etanol: 'Etanol', diesel: 'Diesel', hibrido: 'Híbrido', eletrico: 'Elétrico' }
+const PARTIDAS = { eletrica: 'Elétrica', pedal: 'Pedal', eletrica_e_pedal: 'Elétrica e pedal' }
+const CAMBIOS = { manual: 'Manual', automatico: 'Automático' }
+
+/**
+ * Campos da ficha de cada categoria.
+ * tipo: 'inteiro' | 'decimal' | 'texto' | 'lista'. Campo sem "opcional" é obrigatório.
+ */
+export const CAMPOS_DA_FICHA = {
+  moto: [
+    { campo: 'cilindradaCc', rotulo: 'Cilindrada (cc)', tipo: 'inteiro' },
+    { campo: 'potenciaCv', rotulo: 'Potência (cv)', tipo: 'decimal' },
+    { campo: 'combustivel', rotulo: 'Combustível', tipo: 'lista', opcoes: COMBUSTIVEIS_DA_MOTO },
+    { campo: 'partida', rotulo: 'Partida', tipo: 'lista', opcoes: PARTIDAS },
+    { campo: 'tanqueLitros', rotulo: 'Tanque (litros)', tipo: 'decimal' },
+  ],
+  bike_eletrica: [
+    { campo: 'potenciaW', rotulo: 'Motor (W)', tipo: 'inteiro' },
+    { campo: 'bateriaV', rotulo: 'Bateria (V)', tipo: 'decimal' },
+    { campo: 'bateriaAh', rotulo: 'Bateria (Ah)', tipo: 'decimal' },
+    { campo: 'autonomiaKm', rotulo: 'Autonomia (km)', tipo: 'inteiro' },
+    { campo: 'velocidadeMaxKmh', rotulo: 'Velocidade máxima (km/h)', tipo: 'inteiro' },
+    { campo: 'recargaHoras', rotulo: 'Recarga (horas)', tipo: 'decimal', opcional: true },
+  ],
+  carro: [
+    { campo: 'motor', rotulo: 'Motor (ex.: 1.6 16V)', tipo: 'texto' },
+    { campo: 'cambio', rotulo: 'Câmbio', tipo: 'lista', opcoes: CAMBIOS },
+    { campo: 'combustivel', rotulo: 'Combustível', tipo: 'lista', opcoes: COMBUSTIVEIS_DO_CARRO },
+    { campo: 'portas', rotulo: 'Portas', tipo: 'inteiro' },
+    { campo: 'finalPlaca', rotulo: 'Final da placa', tipo: 'texto', opcional: true },
+  ],
+}
+
+export const nomeDaMarca = (slug) => MARCAS[slug] ?? slug
+
+/** "Shineray Jet 125 SS" */
+export const nomeDoVeiculo = (veiculo) => [nomeDaMarca(veiculo.marca), veiculo.modelo, veiculo.versao].filter(Boolean).join(' ')
+
+export const totalEmEstoque = (veiculo) => veiculo.cores.reduce((total, cor) => total + cor.quantidade, 0)
+
+/** Esgotado só quando todas as cores estão em 0 (é quando o anúncio sai do site). */
+export const estaEsgotado = (veiculo) => totalEmEstoque(veiculo) === 0
+
+/** A promoção vale enquanto promocaoAte está no futuro. */
+export const promocaoVigente = (veiculo) => veiculo.precoPromocionalCentavos !== null && new Date(veiculo.promocaoAte) > new Date()
+
+/** Capa da lista: a 1ª foto da 1ª cor com estoque (a mesma regra da vitrine), ou da 1ª cor. */
+export const capaDoVeiculo = (veiculo) => (veiculo.cores.find((cor) => cor.quantidade > 0) ?? veiculo.cores[0])?.fotos[0]?.url

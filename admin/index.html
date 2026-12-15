@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Entrar no painel · Netto Motos</title>
+    <meta name="theme-color" content="#1B1F2A" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Poppins:wght@500;600;700&amp;display=swap" />
+
+    <link rel="stylesheet" href="./css/painel.css" />
+    <script type="module" src="./js/entrar.js"></script>
+  </head>
+
+  <body class="admin-page">
+    <main class="login-main">
+      <div class="login-card">
+        <span class="logo-link"><svg class="logo" aria-hidden="true"><use href="./img/logo.svg#logo" /></svg><span class="sr-only">Netto Motos</span></span>
+
+        <!-- Etapa 1: e-mail e senha -->
+        <form id="etapa-senha" novalidate>
+          <div class="login-card__head">
+            <h1 class="login-card__title">Entrar no painel</h1>
+            <p class="login-card__sub">Acesso do administrador da loja.</p>
+          </div>
+          <p class="form-error" id="erro-senha" role="alert" hidden></p>
+          <label class="field">E-mail
+            <input type="email" name="email" autocomplete="username" required maxlength="254" />
+          </label>
+          <label class="field">Senha
+            <input type="password" name="senha" autocomplete="current-password" required maxlength="200" />
+          </label>
+          <button type="submit" class="btn btn--primary btn--block">Continuar</button>
+          <p class="hint">Depois de 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.</p>
+        </form>
+
+        <!-- Etapa 2: código de 6 dígitos enviado por e-mail -->
+        <form id="etapa-codigo" novalidate hidden>
+          <button type="button" class="back-btn" id="voltar">← Voltar</button>
+          <div class="login-card__head">
+            <h1 class="login-card__title">Confirme o código</h1>
+            <p class="login-card__sub" id="codigo-enviado"></p>
+          </div>
+          <p class="form-error" id="erro-codigo" role="alert" hidden></p>
+          <label class="field">Código de 6 dígitos
+            <input class="code-input" name="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+          </label>
+          <button type="submit" class="btn btn--primary btn--block">Entrar</button>
+          <button type="button" class="link-btn" id="reenviar">Reenviar código</button>
+          <p class="hint">O código vale 10 minutos.</p>
+        </form>
+      </div>
+    </main>
+  </body>
+</html>

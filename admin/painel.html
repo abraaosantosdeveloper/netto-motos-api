@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://res.cloudinary.com; connect-src 'self' https://api.cloudinary.com; form-action 'self'; base-uri 'self'; object-src 'none'" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Painel · Netto Motos</title>
+    <meta name="theme-color" content="#1B1F2A" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Poppins:wght@500;600;700&amp;display=swap" />
+
+    <link rel="stylesheet" href="./css/painel.css" />
+    <script type="module" src="./js/painel.js"></script>
+  </head>
+
+  <body class="admin-page">
+    <header class="panel-header">
+      <div class="container panel-header__bar">
+        <span class="logo-link"><svg class="logo" aria-hidden="true"><use href="./img/logo.svg#logo" /></svg><span class="sr-only">Netto Motos</span></span>
+        <span class="panel-header__caption">Painel</span>
+        <nav class="panel-header__links" aria-label="Painel">
+          <a href="https://nettomotos.com.br" id="ver-site" target="_blank" rel="noopener">Ver site</a>
+          <button type="button" id="sair">Sair</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container panel-main" aria-busy="true">
+      <p class="notice" id="aviso" role="status" hidden></p>
+
+      <!-- ================= Lista de veículos ================= -->
+      <section class="panel-view" id="tela-lista" aria-labelledby="lista-titulo">
+        <div class="panel-head">
+          <div class="panel-head__text">
+            <h1 class="panel-head__title" id="lista-titulo">Veículos</h1>
+            <span class="panel-head__sub" id="resumo">Carregando…</span>
+          </div>
+          <div class="panel-toolbar">
+            <button type="button" class="btn btn--outline btn--sm" id="abrir-existente" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-inventory" /></svg>Adicionar modelo existente</button>
+            <button type="button" class="btn btn--primary btn--sm" id="novo-veiculo"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-plus" /></svg>Novo veículo</button>
+          </div>
+        </div>
+
+        <div class="panel-filterbar">
+          <button type="button" class="filter-bar__chips" data-abrir-filtros aria-haspopup="dialog" aria-label="Alterar filtros"><ul class="applied" id="chips-filtros" role="list"></ul></button>
+          <button type="button" class="filter-bar__btn" data-abrir-filtros aria-haspopup="dialog" aria-label="Abrir filtros"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-filter" /></svg></button>
+        </div>
+
+        <div class="card">
+          <table class="vtable">
+            <thead><tr><th scope="col">Veículo</th><th scope="col">Preço</th><th scope="col">Estoque</th><th scope="col"><span class="sr-only">Ações</span></th></tr></thead>
+            <tbody id="linhas"></tbody>
+          </table>
+          <ul class="vcards" id="cartoes" role="list"></ul>
+          <div class="panel-empty" id="lista-vazia" hidden>
+            <p id="lista-vazia-texto">Nenhum veículo com esses filtros.</p>
+            <button type="button" class="btn btn--outline btn--sm" id="lista-vazia-acao">Limpar filtros</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= Cadastro e edição (tela inteira) ================= -->
+      <section class="panel-view" id="tela-formulario" aria-labelledby="formulario-titulo" hidden>
+        <div class="form-head">
+          <button type="button" class="back-btn" id="voltar-lista">← Veículos</button>
+          <h1 class="panel-head__title" id="formulario-titulo">Novo veículo</h1>
+        </div>
+
+        <form class="form-layout" id="formulario" novalidate>
+          <p class="form-error" id="erro-formulario" role="alert" hidden></p>
+          <div class="form-col">
+            <div class="card panel-card">
+              <h2>Categoria e marca</h2>
+              <div class="type-row">
+                <label class="field">Categoria
+                  <select name="categoria" required id="campo-categoria" aria-describedby="dica-categoria"></select>
+                </label>
+                <label class="field">Marca
+                  <select name="marca" required id="campo-marca"></select>
+                </label>
+              </div>
+              <p class="hint" id="dica-categoria" hidden></p>
+            </div>
+
+            <div class="card panel-card">
+              <h2>Dados</h2>
+              <div class="grid-2">
+                <label class="field">Modelo<input name="modelo" required maxlength="80" /></label>
+                <label class="field">Versão<input name="versao" maxlength="80" /></label>
+                <label class="field">Ano<input name="ano" type="number" min="1950" max="2100" required /></label>
+                <label class="field">Preço (R$)<input name="preco" inputmode="decimal" required placeholder="0,00" /></label>
+                <label class="field" id="campo-km">Quilometragem<input name="km" type="number" min="0" value="0" /></label>
+              </div>
+              <div class="grid-2" id="campos-ficha"></div>
+              <label class="field">Descrição<textarea name="descricao" maxlength="2000"></textarea></label>
+            </div>
+
+            <!-- cadastro e derivar: UMA cor, com estoque e fotos só dela (nenhuma cor sem foto) -->
+            <div class="card panel-card" id="cartao-cor">
+              <h2>Cor, estoque e fotos</h2>
+              <p class="notice notice--info" id="destino-da-cor" aria-live="polite" hidden></p>
+              <div class="color-fields" id="campos-da-cor"></div>
+              <p class="hint">As fotos são só desta cor. A primeira é a capa. JPG, PNG ou WebP, até 8 MB cada.</p>
+              <ul class="photo-grid" id="fotos-da-cor" role="list"></ul>
+            </div>
+
+            <!-- edição: as cores salvas, só para consulta -->
+            <div class="card panel-card" id="cartao-cores-salvas" hidden>
+              <h2>Cores</h2>
+              <ul class="saved-colors" id="cores-salvas" role="list"></ul>
+              <p class="hint">Estoque, fotos e cores novas ficam no ⋮ do anúncio, em "Cores e estoque".</p>
+            </div>
+          </div>
+
+          <aside class="form-aside">
+            <div class="card panel-card">
+              <button type="submit" class="btn btn--primary" id="salvar">Publicar no site</button>
+              <button type="button" class="btn btn--outline" id="cancelar">Cancelar</button>
+            </div>
+          </aside>
+        </form>
+      </section>
+    </main>
+
+    <!-- ================= Janela de ações do veículo (etapas na mesma janela) ================= -->
+    <dialog class="sheet sheet--wide" id="janela-acoes" role="dialog" aria-modal="true" aria-labelledby="acoes-titulo">
+      <div class="sheet__inner">
+        <div class="sheet__head">
+          <button type="button" class="icon-btn" id="acoes-voltar" aria-label="Voltar" hidden><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-arrow-left" /></svg></button>
+          <h2 class="sheet__title" id="acoes-titulo">Ações</h2>
+          <button type="button" class="icon-btn" data-fechar aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-close" /></svg></button>
+        </div>
+
+        <div class="act-who">
+          <span class="act-who__thumb" id="acoes-foto"></span>
+          <span class="act-who__text"><strong id="acoes-nome"></strong><span id="acoes-apoio"></span></span>
+        </div>
+        <p class="form-error" id="erro-acoes" role="alert" hidden></p>
+
+        <div class="sheet-step sheet-step--list" data-etapa="menu">
+          <button type="button" class="act" data-ir="editar"><span class="icon-circle"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-edit" /></svg></span>Editar</button>
+          <button type="button" class="act" data-ir="promocao"><span class="icon-circle"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-discount" /></svg></span><span id="acoes-rotulo-promocao">Colocar em promoção</span></button>
+          <button type="button" class="act" data-ir="cores"><span class="icon-circle"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-inventory" /></svg></span>Cores e estoque</button>
+          <a class="act" id="acoes-ver-no-site" href="#" target="_blank" rel="noopener"><span class="icon-circle"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-external-link" /></svg></span>Ver no site<span class="sr-only"> (abre em nova aba)</span></a>
+          <button type="button" class="act" data-ir="excluir"><span class="icon-circle"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-trash" /></svg></span><span class="act__text">Excluir anúncio<small>Apaga o anúncio e as fotos</small></span></button>
+        </div>
+
+        <form class="sheet-step" data-etapa="promocao" id="formulario-promocao" novalidate hidden>
+          <p class="hint" id="promocao-preco-normal"></p>
+          <label class="field">Tipo de desconto
+            <select name="tipo">
+              <option value="preco">Novo preço</option>
+              <option value="porcentagem">Porcentagem</option>
+              <option value="valor">Valor em R$</option>
+            </select>
+          </label>
+          <label class="field"><span id="promocao-rotulo-valor">Novo preço (R$)</span>
+            <input name="valor" inputmode="decimal" required />
+          </label>
+          <label class="field">Termina em
+            <input name="termina" type="date" required />
+          </label>
+          <div class="promo-preview" aria-live="polite">
+            <span class="promo-preview__label">Como fica no site</span>
+            <strong id="promocao-previa">—</strong>
+            <span class="price-old" id="promocao-previa-antigo"></span>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn btn--outline" id="remover-promocao">Remover</button>
+            <button type="submit" class="btn btn--primary">Salvar promoção</button>
+          </div>
+        </form>
+
+        <form class="sheet-step" data-etapa="cores" id="formulario-estoque" novalidate hidden>
+          <ul class="stock-list" id="janela-cores" role="list"></ul>
+          <p class="hint">Vendeu pelo WhatsApp? Baixe 1 na cor. Com todas as cores em 0, o anúncio sai do site sozinho.</p>
+          <div class="step-actions">
+            <button type="button" class="btn btn--outline" id="acoes-adicionar-cor"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-plus" /></svg>Adicionar cor</button>
+            <button type="submit" class="btn btn--primary">Salvar estoque</button>
+          </div>
+        </form>
+
+        <form class="sheet-step" data-etapa="cor" id="formulario-cor" novalidate hidden>
+          <div class="color-fields" id="janela-campos-da-cor"></div>
+          <p class="hint">As fotos são só desta cor e já ficam salvas ao enviar. A primeira é a capa.</p>
+          <ul class="photo-grid" id="janela-fotos-da-cor" role="list"></ul>
+          <div class="step-actions">
+            <button type="button" class="btn btn--outline" data-ir="remover-cor" id="acoes-remover-cor">Remover cor</button>
+            <button type="submit" class="btn btn--primary">Salvar cor</button>
+          </div>
+        </form>
+
+        <div class="sheet-step" data-etapa="remover-cor" hidden>
+          <p id="remover-cor-texto"></p>
+          <div class="step-actions">
+            <button type="button" class="btn btn--outline" data-ir="cor">Manter</button>
+            <button type="button" class="btn btn--danger" id="confirmar-remover-cor">Remover cor</button>
+          </div>
+        </div>
+
+        <div class="sheet-step" data-etapa="excluir" hidden>
+          <p>O anúncio e as fotos serão apagados. Isso não pode ser desfeito. Para só tirar do site, deixe as cores em 0.</p>
+          <div class="step-actions">
+            <button type="button" class="btn btn--outline" data-ir="menu">Manter</button>
+            <button type="button" class="btn btn--danger" id="confirmar-exclusao">Excluir anúncio</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ================= Adicionar modelo existente ================= -->
+    <dialog class="sheet sheet--wide" id="janela-existente" role="dialog" aria-modal="true" aria-labelledby="existente-titulo">
+      <div class="sheet__inner">
+        <div class="sheet__head">
+          <h2 class="sheet__title" id="existente-titulo">Adicionar modelo existente</h2>
+          <button type="button" class="icon-btn" data-fechar aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-close" /></svg></button>
+        </div>
+        <p class="hint">Escolha o modelo. O cadastro abre preenchido com os dados dele: escolha a cor nova e envie as fotos dela. Se mudar algum dado do modelo, vira um anúncio novo.</p>
+        <label class="field">Buscar modelo<input type="search" id="existente-busca" autocomplete="off" /></label>
+        <ul class="pick-list" id="existente-lista" role="list"></ul>
+      </div>
+    </dialog>
+
+    <!-- ================= Filtros da lista ================= -->
+    <dialog class="sheet" id="janela-filtros" role="dialog" aria-modal="true" aria-labelledby="filtros-titulo">
+      <div class="sheet__inner">
+        <div class="sheet__head">
+          <h2 class="sheet__title" id="filtros-titulo">Filtros</h2>
+          <button type="button" class="icon-btn" data-fechar aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-close" /></svg></button>
+        </div>
+        <div class="sheet-group">
+          <span class="sheet-group__label" id="filtro-categoria-rotulo">Categoria</span>
+          <div class="sheet-group__pills" role="group" aria-labelledby="filtro-categoria-rotulo" id="filtro-categoria"></div>
+        </div>
+        <div class="sheet-group">
+          <span class="sheet-group__label" id="filtro-estoque-rotulo">Estoque</span>
+          <div class="sheet-group__pills" role="group" aria-labelledby="filtro-estoque-rotulo" id="filtro-estoque"></div>
+        </div>
+        <div class="sheet__foot">
+          <button type="button" class="btn btn--outline" id="filtros-limpar">Limpar</button>
+          <button type="button" class="btn btn--primary" id="filtros-aplicar">Ver veículos</button>
+        </div>
+      </div>
+    </dialog>
+  </body>
+</html>

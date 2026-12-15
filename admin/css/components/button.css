@@ -1,0 +1,45 @@
+/* Botões. Primário (vermelho), contorno, WhatsApp (verde). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font: 600 15px / 1 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, filter 0.15s;
+}
+
+.btn--primary { background: var(--color-accent); color: var(--color-on-accent); }
+.btn--primary:hover { background: var(--color-accent-hover); color: var(--color-on-accent); }
+
+.btn--outline { background: var(--color-bg-surface); color: var(--color-text); border-color: var(--color-border-field); }
+.btn--outline:hover { border-color: var(--color-text); color: var(--color-text); }
+
+.btn--whatsapp { background: var(--color-whatsapp); color: var(--white); }
+.btn--whatsapp:hover { background: var(--color-whatsapp-hover); color: var(--white); }
+
+.btn--sm { min-height: 44px; padding: 0 16px; }
+.btn--block { width: 100%; }
+.btn[disabled], .btn[aria-disabled="true"] { opacity: 0.6; cursor: not-allowed; }
+
+/* botão só com ícone (48 × 48) */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--color-text);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.icon-btn:hover { background: var(--color-bg-section); color: var(--color-text); }

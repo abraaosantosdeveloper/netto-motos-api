@@ -1,0 +1,104 @@
+/* =========================================================
+   Netto Motos — painel do administrador (servido pela API em /admin/)
+   tokens, base e componentes copiados do site (sem etapa de build); painel.css é só daqui.
+   ========================================================= */
+@import url("./tokens.css");
+@import url("./base.css");
+
+@import url("./components/icon.css");
+@import url("./components/common.css");
+@import url("./components/button.css");
+@import url("./components/form.css");
+@import url("./components/sheet.css");
+@import url("./components/skeleton.css");
+@import url("./components/feedback.css");
+@import url("./components/painel.css");
+
+/* ---------- Peças novas do painel (estoque por cor e fotos no Cloudinary) ---------- */
+.btn--danger { background: var(--color-danger-text); color: var(--white); }
+.btn--danger:hover { filter: brightness(0.9); color: var(--white); }
+
+.icon-btn--sm { width: 36px; height: 36px; }
+.icon-btn[hidden] { display: none; }
+
+.vrow__stock { font-size: 13px; }
+.skeleton--row { height: 48px; }
+.skeleton--card { height: 120px; }
+
+.color-rows { display: flex; flex-direction: column; gap: var(--space-2); }
+.color-row { display: grid; grid-template-columns: 1fr 110px 48px; gap: var(--space-2); align-items: end; }
+
+.photo-grid { margin: 0; padding: 0; list-style: none; }
+.photo-tile { position: relative; overflow: hidden; }
+.photo-tile img { width: 100%; height: 100%; object-fit: cover; }
+
+.photo-tile__cover {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 2px 6px;
+  border-radius: var(--radius);
+  background: var(--color-bg-dark);
+  color: var(--white);
+  font: 700 11px / 1.3 var(--font-body);
+}
+
+.photo-tile__actions { position: absolute; right: 4px; bottom: 4px; display: flex; gap: 2px; }
+.photo-tile__actions .icon-btn { background: rgba(255, 255, 255, 0.92); }
+.photo-add[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+.pick-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+
+.pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 4px;
+  border: 0;
+  border-bottom: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick:hover { background: var(--color-bg-section); }
+.pick .vrow__name { flex: 1; }
+.act[hidden] { display: none; }
+.field[hidden] { display: none; }
+.panel-card > .btn--sm { align-self: flex-start; }
+
+
+/* ---------- Cores: cada uma com hex, estoque e fotos próprias ---------- */
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border: 1px solid rgba(27, 31, 42, 0.2);
+  border-radius: 50%;
+  background: var(--cor, transparent);
+}
+
+.color-fields { display: flex; flex-direction: column; gap: var(--space-3); }
+.color-pick { display: flex; align-items: center; gap: var(--space-2); }
+.color-pick input:not([type="color"]) { flex: 1; max-width: 140px; font-family: ui-monospace, monospace; text-transform: lowercase; }
+.color-pick__swatch { flex: none; width: 48px; height: 44px; padding: 2px; border: 1.5px solid var(--color-border-field); border-radius: var(--radius); background: var(--color-bg-surface); cursor: pointer; }
+
+.vrow__stock { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.stock-chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+.saved-colors, .stock-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.saved-color { display: flex; align-items: center; gap: var(--space-2); padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+.saved-color span:last-child { margin-left: auto; color: var(--color-text-secondary); font-size: 13px; }
+
+.stock-row { display: grid; grid-template-columns: auto 1fr 96px auto; align-items: center; gap: var(--space-2); padding: 8px 0; border-bottom: 1px solid var(--color-border); }
+.stock-row__name { display: flex; flex-direction: column; min-width: 0; }
+.stock-row__name span { color: var(--color-text-secondary); font-size: 13px; }
+.stock-row__qty input { width: 100%; }
+
+.notice--info { margin: 0; border-color: var(--color-border); background: var(--color-bg-section); color: var(--color-text); font-weight: 500; }
+.photo-add[hidden] { display: none; }
+.panel-card[hidden] { display: none; }

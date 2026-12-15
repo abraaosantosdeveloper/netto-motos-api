@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17
+    container_name: netto-pg
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: netto
+      POSTGRES_PASSWORD: dev
+      POSTGRES_DB: netto_motos
+
+    ports:
+      - "5432:5432"
+
+    volumes: 
+      - netto-pg-dados:/var/lib/postgresql/data
+
+volumes:
+  netto-pg-dados:
