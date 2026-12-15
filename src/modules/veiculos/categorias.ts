@@ -19,6 +19,8 @@ export const MARCAS = {
     shineray: { nome: 'Shineray' },
     honda: { nome: 'Honda' },
     yamaha: { nome: 'Yamaha' },
+    bajaj: { nome: 'Bajaj' },
+    avelloz: { nome: 'Avelloz' },
     chevrolet: { nome: 'Chevrolet' },
     volkswagen: { nome: 'Volkswagen' },
     fiat: { nome: 'Fiat' },

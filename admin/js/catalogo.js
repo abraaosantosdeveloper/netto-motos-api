@@ -11,6 +11,8 @@ export const MARCAS = {
   shineray: 'Shineray',
   honda: 'Honda',
   yamaha: 'Yamaha',
+  bajaj: 'Bajaj',
+  avelloz: 'Avelloz',
   chevrolet: 'Chevrolet',
   volkswagen: 'Volkswagen',
   fiat: 'Fiat',
@@ -28,8 +30,8 @@ export const MARCAS = {
  * Motos: confirmar com o cliente se trabalha com Honda e Yamaha (14/12, por enquanto ficam).
  */
 export const MARCAS_POR_CATEGORIA = {
-  moto: ['shineray', 'honda', 'yamaha'],
-  bike_eletrica: ['shineray'],
+  moto: ['shineray', 'honda', 'yamaha', 'bajaj', 'avelloz'],
+  bike_eletrica: ['shineray', 'avelloz'],
   carro: ['chevrolet', 'volkswagen', 'fiat', 'ford', 'renault', 'toyota', 'hyundai', 'jeep', 'peugeot', 'nissan', 'honda'],
 }
 

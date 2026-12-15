@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { expect, vi } from 'vitest'
-import { construirApp } from '../../src/app.js'
+import { construirApp } from '../../src/aplicacao.js'
 import { enviarEmail } from '../../src/email/email.js'
 import { NOME_COOKIE_SESSAO } from '../../src/modules/admin/admin-hooks.js'
 import { ADMIN } from './fabricas.js'

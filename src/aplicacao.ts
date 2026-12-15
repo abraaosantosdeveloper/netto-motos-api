@@ -1,4 +1,4 @@
-import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import Fastify from 'fastify'
 import type { FastifyError, FastifyReply, FastifyRequest, FastifyServerOptions } from 'fastify'
 import cookie from '@fastify/cookie'
@@ -13,7 +13,8 @@ import { veiculoAdminRotas } from './modules/veiculos/veiculo-admin-rotas.js'
 import { rotasPublicasDeVeiculos } from './modules/veiculos/veiculo-publico-rotas.js'
 
 const REQUISICOES_POR_MINUTO_POR_IP = 120
-const PASTA_DO_PAINEL = path.join(import.meta.dirname, '..', 'admin')
+// new URL(..., import.meta.url) é o formato que o rastreador de arquivos da Vercel reconhece: assim a pasta admin/ vai junto no deploy
+const PASTA_DO_PAINEL = fileURLToPath(new URL('../admin', import.meta.url))
 
 const MENSAGENS_DE_ERRO: Record<number, string> = {
     400: 'Requisição inválida',
@@ -92,7 +93,8 @@ export async function construirApp() {
     await app.register(veiculoAdminRotas, { prefix: '/api/admin/veiculos' })
     await app.register(fastifyStatic, {
         root: PASTA_DO_PAINEL,
-        prefix: '/admin/',
+        prefix: '/admin',
+        redirect: true,
         setHeaders: (reply) => reply.header('X-Robots-Tag', 'noindex'),
     })
 

@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify'
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { construirApp } from '../../src/app.js'
+import { construirApp } from '../../src/aplicacao.js'
 import { db } from '../../src/db/knex.js'
 import { fecharBanco, limparBanco } from '../apoio/banco.js'
 import { cor, criarVeiculo } from '../apoio/fabricas.js'

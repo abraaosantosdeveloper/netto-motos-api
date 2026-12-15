@@ -36,5 +36,10 @@
     "db:migrar": "npm run knex -- migrate:latest",
     "db:desfazer": "npm run knex -- migrate:rollback",
     "db:seed": "npm run knex -- seed:run"
+  },
+  "overrides": {
+    "@fastify/static": {
+      "content-disposition": "2.0.1"
+    }
   }
 }
