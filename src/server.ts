@@ -6,9 +6,9 @@ import { env } from './config.js'
 
 const app: FastifyInstance = await construirApp()
 
-try {
-    await app.listen({ port: env.PORTA })
-} catch (erro) {
+// Sem await, como no exemplo da doc da Vercel (Fastify on Vercel): lá o listen é interceptado,
+// e esperar a promessa dele no topo do módulo pode deixar a função parada até o tempo limite
+app.listen({ port: env.PORTA }).catch((erro: unknown) => {
     app.log.error(erro)
     process.exit(1)
-}
+})
