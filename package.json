@@ -38,8 +38,6 @@
     "db:seed": "npm run knex -- seed:run"
   },
   "overrides": {
-    "@fastify/static": {
-      "content-disposition": "2.0.1"
-    }
+    "content-disposition": "2.0.1"
   }
 }
