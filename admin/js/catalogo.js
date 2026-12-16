@@ -49,7 +49,7 @@ const CAMBIOS = { manual: 'Manual', automatico: 'Automático' }
  */
 export const CAMPOS_DA_FICHA = {
   moto: [
-    { campo: 'cilindradaCc', rotulo: 'Cilindrada (cc)', tipo: 'inteiro' },
+    { campo: 'cilindradaCc', rotulo: 'Cilindrada (cc)', tipo: 'decimal' },
     { campo: 'potenciaCv', rotulo: 'Potência (cv)', tipo: 'decimal' },
     { campo: 'combustivel', rotulo: 'Combustível', tipo: 'lista', opcoes: COMBUSTIVEIS_DA_MOTO },
     { campo: 'partida', rotulo: 'Partida', tipo: 'lista', opcoes: PARTIDAS },

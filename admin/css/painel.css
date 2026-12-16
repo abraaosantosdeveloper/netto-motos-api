@@ -84,8 +84,9 @@
 
 .color-fields { display: flex; flex-direction: column; gap: var(--space-3); }
 .color-pick { display: flex; align-items: center; gap: var(--space-2); }
-.color-pick input:not([type="color"]) { flex: 1; max-width: 140px; font-family: ui-monospace, monospace; text-transform: lowercase; }
-.color-pick__swatch { flex: none; width: 48px; height: 44px; padding: 2px; border: 1.5px solid var(--color-border-field); border-radius: var(--radius); background: var(--color-bg-surface); cursor: pointer; }
+.color-pick input:not([type="color"]) { flex: 1; min-width: 96px; max-width: 140px; font-family: ui-monospace, monospace; text-transform: lowercase; }
+/* .color-pick na frente para vencer o ".field input { width: 100% }" do form.css */
+.color-pick .color-pick__swatch { flex: none; width: 48px; height: 44px; padding: 2px; border: 1.5px solid var(--color-border-field); border-radius: var(--radius); background: var(--color-bg-surface); cursor: pointer; }
 
 .vrow__stock { display: flex; flex-wrap: wrap; gap: 4px 12px; }
 .stock-chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }

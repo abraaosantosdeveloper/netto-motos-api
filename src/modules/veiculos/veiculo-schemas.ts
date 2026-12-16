@@ -26,7 +26,7 @@ const fichaMoto = {
     additionalProperties: false,
     required: ['cilindradaCc', 'potenciaCv', 'combustivel', 'partida', 'tanqueLitros'],
     properties: {
-        cilindradaCc: inteiroPositivo,
+        cilindradaCc: numeroPositivo,
         potenciaCv: numeroPositivo,
         combustivel: { enum: ['gasolina', 'flex'] },
         partida: { enum: ['eletrica', 'pedal', 'eletrica_e_pedal'] },
