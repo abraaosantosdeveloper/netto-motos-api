@@ -11,6 +11,7 @@ import { ehErroDeNegocio } from './erros.js'
 import { rotasAdmin } from './modules/admin/admin-rotas.js'
 import { veiculoAdminRotas } from './modules/veiculos/veiculo-admin-rotas.js'
 import { rotasPublicasDeVeiculos } from './modules/veiculos/veiculo-publico-rotas.js'
+import { rotasDoSitemap } from './modules/seo/sitemap-rotas.js'
 
 const REQUISICOES_POR_MINUTO_POR_IP = 120
 // new URL(..., import.meta.url) é o formato que o rastreador de arquivos da Vercel reconhece: assim a pasta admin/ vai junto no deploy
@@ -89,8 +90,11 @@ export async function construirApp() {
     })
 
     await app.register(rotasPublicasDeVeiculos, { prefix: '/api' })
+    await app.register(rotasDoSitemap)
     await app.register(rotasAdmin, { prefix: '/api/admin' })
     await app.register(veiculoAdminRotas, { prefix: '/api/admin/veiculos' })
+    // O subdomínio administracao.nettomotos.com.br aponta para o projeto inteiro: quem abre a raiz cai no painel
+    app.get('/', (_request, reply) => reply.redirect('/admin/'))
     await app.register(fastifyStatic, {
         root: PASTA_DO_PAINEL,
         prefix: '/admin',

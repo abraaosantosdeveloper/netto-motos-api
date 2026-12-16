@@ -88,6 +88,13 @@ export async function buscarDisponivelPorSlug(slug: string): Promise<Veiculo | u
     return linha && paraVeiculo(linha)
 }
 
+export type EntradaDoSitemap = Pick<Veiculo, 'slug' | 'atualizadoEm'>
+
+// Os mesmos anúncios que a vitrine mostra: o sitemap não pode apontar para página que responde "indisponível"
+export async function listarParaSitemap(): Promise<EntradaDoSitemap[]> {
+    return disponiveis().select('slug', 'atualizadoEm').orderBy('slug')
+}
+
 export async function listarOfertasVigentes(): Promise<Veiculo[]> {
     const linhas = await disponiveis().where('promocaoAte', '>', db.fn.now()).orderBy('promocaoAte').limit(LIMITE_DOS_DESTAQUES)
     return linhas.map(paraVeiculo)
