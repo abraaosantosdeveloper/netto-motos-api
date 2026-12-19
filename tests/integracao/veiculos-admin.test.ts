@@ -5,7 +5,7 @@ import { db } from '../../src/db/knex.js'
 import { buscarImagem, removerImagens, TAMANHO_MAXIMO_BYTES } from '../../src/modules/veiculos/cloudinary.js'
 import { construirApp, entrarComoAdmin } from '../apoio/app.js'
 import { fecharBanco, limparBanco } from '../apoio/banco.js'
-import { EDICAO_MOTO, MOTO, PASTA_MOTOS, cor, criarAdmin, criarVeiculo } from '../apoio/fabricas.js'
+import { EDICAO_MOTO, EDICAO_MOTO_USADA, MOTO, PASTA_MOTOS, PASTA_MOTOS_USADAS, cor, criarAdmin, criarVeiculo } from '../apoio/fabricas.js'
 
 vi.mock('../../src/email/email.js', () => ({ enviarEmail: vi.fn(), verificarConexaoSmtp: vi.fn() }))
 
@@ -76,6 +76,21 @@ describe('cadastro', () => {
         expect(resposta.statusCode).toBe(201)
         expect(resposta.json()).toMatchObject({ slug: 'shineray-jet-50-2026', disponivel: true })
         expect(bege).toMatchObject({ nome: 'Bege', hex: '#222222', fotos: [{ publicId: `${PASTA_MOTOS}bege-1` }] })
+    })
+
+    it('cadastra moto usada com quilometragem e fotos na pasta das motos usadas', async () => {
+        const payload = { ...EDICAO_MOTO_USADA, cor: entradaCor('Preta', [`${PASTA_MOTOS_USADAS}preta-1`]) }
+
+        const resposta = await app.inject({ method: 'POST', url: URL_BASE, cookies, payload })
+
+        expect(resposta.statusCode).toBe(201)
+        expect(resposta.json()).toMatchObject({ categoria: 'moto_usada', slug: 'honda-cg-160-2021', km: 18500 })
+    })
+
+    it('recusa moto usada com foto da pasta das motos novas', async () => {
+        const resposta = await app.inject({ method: 'POST', url: URL_BASE, cookies, payload: { ...EDICAO_MOTO_USADA, cor: entradaCor('Preta') } })
+
+        expect(resposta.statusCode).toBe(422)
     })
 
     it('não aceita cor sem foto', async () => {
@@ -225,6 +240,13 @@ describe('fotos de uma cor (Cloudinary)', () => {
         expect(formatosPermitidos).toBe('jpg,png,webp')
         expect(assinatura).toBe(cloudinary.utils.api_sign_request(parametros, process.env.CLOUDINARY_API_SECRET ?? ''))
         expect(JSON.stringify(resto)).not.toContain(process.env.CLOUDINARY_API_SECRET)
+    })
+
+    it('moto usada tem pasta própria no Cloudinary', async () => {
+        const resposta = await app.inject({ method: 'POST', url: `${URL_BASE}/fotos/assinatura`, cookies, payload: { categoria: 'moto_usada' } })
+
+        expect(resposta.json().pasta).toBe('netto-motos/motos_usadas')
+        expect(resposta.json().publicId.startsWith(PASTA_MOTOS_USADAS)).toBe(true)
     })
 
     it('recusa foto fora da pasta da categoria, sem consultar a nuvem', async () => {

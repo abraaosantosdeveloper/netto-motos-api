@@ -16,6 +16,7 @@ export const TAMANHO_MAXIMO_BYTES = 8 * 1024 * 1024
 // Pastas já criadas no Cloudinary do Abraão: uma por categoria, dentro de netto-motos
 const PASTA_POR_CATEGORIA: Record<Categoria, string> = {
     moto: 'netto-motos/motos',
+    moto_usada: 'netto-motos/motos_usadas',
     bike_eletrica: 'netto-motos/bikes_eletricas',
     carro: 'netto-motos/carros',
 }

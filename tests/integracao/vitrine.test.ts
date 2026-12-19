@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { construirApp } from '../../src/aplicacao.js'
 import { db } from '../../src/db/knex.js'
 import { fecharBanco, limparBanco } from '../apoio/banco.js'
-import { cor, criarVeiculo } from '../apoio/fabricas.js'
+import { EDICAO_MOTO_USADA, cor, criarVeiculo } from '../apoio/fabricas.js'
 
 const AMANHA = new Date(Date.now() + 24 * 60 * 60 * 1000)
 const ONTEM = new Date(Date.now() - 24 * 60 * 60 * 1000)
@@ -44,6 +44,16 @@ describe('GET /api/veiculos', () => {
         const resposta = await app.inject({ method: 'GET', url: '/api/veiculos', query: { precoMaximo: '850000' } })
 
         expect(resposta.json().total).toBe(1)
+    })
+
+    it('filtra motos usadas sem misturar com as novas', async () => {
+        await criarVeiculo()
+        await criarVeiculo({ ...EDICAO_MOTO_USADA, slug: 'honda-cg-160-2021', cores: [cor('Preta', 1)] })
+
+        const resposta = await app.inject({ method: 'GET', url: '/api/veiculos', query: { categoria: 'moto_usada' } })
+
+        expect(resposta.statusCode).toBe(200)
+        expect(resposta.json().itens).toEqual([expect.objectContaining({ slug: 'honda-cg-160-2021', categoria: 'moto_usada', km: 18500 })])
     })
 
     it('recusa filtro desconhecido ou marca fora da lista', async () => {

@@ -61,7 +61,8 @@ const fichaCarro = {
     },
 } as const
 
-const FICHAS = { moto: fichaMoto, bike_eletrica: fichaBikeEletrica, carro: fichaCarro }
+// Moto usada tem a mesma ficha da moto nova; o que muda é a quilometragem, que vem fora da ficha
+const FICHAS = { moto: fichaMoto, moto_usada: fichaMoto, bike_eletrica: fichaBikeEletrica, carro: fichaCarro }
 
 // A categoria escolhe o schema da ficha (if/then do JSON Schema)
 const fichaConformeCategoria = Object.entries(FICHAS).map(([categoria, ficha]) => ({
