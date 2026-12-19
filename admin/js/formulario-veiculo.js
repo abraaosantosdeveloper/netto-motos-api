@@ -6,7 +6,7 @@
 // Nenhuma cor entra sem foto. As fotos sobem antes ao Cloudinary, na pasta da categoria.
 import { adicionarCor, buscarVeiculo, criarVeiculo, salvarVeiculo } from './api.js'
 import { CAMPOS_DA_FICHA, CATEGORIAS, ehUsado, marcasDaCategoria, nomeDoVeiculo } from './catalogo.js'
-import { criar, criarAmostra, porId } from './dom.js'
+import { criar, criarAmostra, enquantoEnvia, porId } from './dom.js'
 import { montarCamposDaCor, montarGradeDeFotos } from './editor-de-cor.js'
 import { subirFoto } from './fotos.js'
 import { centavosParaCampo, lerCentavos } from './formato.js'
@@ -220,16 +220,12 @@ function mostrarErro(mensagem) {
 async function salvar(evento) {
   evento.preventDefault()
   if (!formulario.reportValidity()) return
-  const botao = porId('salvar')
-  botao.disabled = true
+  mostrarErro(null)
   try {
-    mostrarErro(null)
-    const mensagem = await MODOS[modo].salvar()
+    const mensagem = await enquantoEnvia(formulario, { botao: porId('salvar'), texto: 'Salvando…' }, MODOS[modo].salvar)
     aoTerminar(mensagem)
   } catch (falha) {
     mostrarErro(falha.message)
-  } finally {
-    botao.disabled = false
   }
 }
 

@@ -57,3 +57,29 @@ export function criarAmostra(hex) {
 }
 
 export const porId = (id) => document.getElementById(id)
+
+const segurarEsc = (evento) => evento.preventDefault()
+
+/**
+ * Envio em andamento (heurística de Nielsen: visibilidade do estado do sistema).
+ * Mostra o spinner e o texto ("Salvando…") no botão apertado, tira os cliques da área (pointer-events) e
+ * desativa os controles dela até a tarefa terminar, para ninguém enviar duas vezes.
+ */
+export async function enquantoEnvia(area, { botao, texto }, tarefa) {
+  const conteudoDoBotao = [...botao.childNodes]
+  const controles = [...area.querySelectorAll('button, input, select, textarea')].filter((controle) => !controle.disabled)
+  controles.forEach((controle) => { controle.disabled = true })
+  area.classList.add('is-sending')
+  area.setAttribute('aria-busy', 'true')
+  area.addEventListener('cancel', segurarEsc)
+  botao.replaceChildren(icone('i-spinner', 'icon--sm icon--spin'), texto)
+  try {
+    return await tarefa()
+  } finally {
+    botao.replaceChildren(...conteudoDoBotao)
+    controles.forEach((controle) => { controle.disabled = false })
+    area.classList.remove('is-sending')
+    area.removeAttribute('aria-busy')
+    area.removeEventListener('cancel', segurarEsc)
+  }
+}

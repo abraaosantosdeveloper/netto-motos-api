@@ -5,7 +5,7 @@ import {
   alterarCor, excluirVeiculo, ordenarFotosDaCor, registrarFotoDaCor, removerCor, removerFotoDaCor, removerPromocao, salvarPromocao,
 } from './api.js'
 import { CATEGORIAS, capaDoVeiculo, nomeDoVeiculo, promocaoVigente } from './catalogo.js'
-import { criar, criarAmostra, criarFoto, porId } from './dom.js'
+import { criar, criarAmostra, criarFoto, enquantoEnvia, porId } from './dom.js'
 import { montarCamposDaCor, montarGradeDeFotos } from './editor-de-cor.js'
 import { subirFoto } from './fotos.js'
 import { centavosParaCampo, fimDoDiaEmIso, formatarDiaMes, formatarPreco, lerCentavos } from './formato.js'
@@ -61,9 +61,10 @@ function mostrarErro(mensagem) {
 }
 
 /** Salva na API; deu certo → a janela desce e só então a lista mostra o aviso (PADROES §3). */
-async function concluir(acao, aviso) {
+// botao = o que o usuário apertou; ele mostra o spinner e a janela inteira fica travada
+async function concluir(acao, aviso, { botao, texto = 'Salvando…' }) {
   try {
-    await acao()
+    await enquantoEnvia(janela, { botao, texto }, acao)
   } catch (falha) {
     mostrarErro(falha.message)
     return
@@ -212,13 +213,13 @@ export function prepararAcoes() {
     evento.preventDefault()
     if (!formularioPromocao.reportValidity()) return
     const promocao = { precoPromocionalCentavos: precoPromocional(), promocaoAte: fimDoDiaEmIso(formularioPromocao.elements.termina.value) }
-    concluir(() => salvarPromocao(veiculo.id, promocao), 'Promoção salva.')
+    concluir(() => salvarPromocao(veiculo.id, promocao), 'Promoção salva.', { botao: evento.submitter })
   })
-  porId('remover-promocao').addEventListener('click', () => concluir(() => removerPromocao(veiculo.id), 'Promoção removida.'))
+  porId('remover-promocao').addEventListener('click', (evento) => concluir(() => removerPromocao(veiculo.id), 'Promoção removida.', { botao: evento.currentTarget, texto: 'Removendo…' }))
 
   porId('formulario-estoque').addEventListener('submit', (evento) => {
     evento.preventDefault()
-    concluir(salvarEstoque, 'Estoque salvo.')
+    concluir(salvarEstoque, 'Estoque salvo.', { botao: evento.submitter })
   })
   // cor nova = cadastro preenchido com este modelo (a cor precisa das fotos dela)
   porId('acoes-adicionar-cor').addEventListener('click', async () => {
@@ -227,9 +228,9 @@ export function prepararAcoes() {
   })
   porId('formulario-cor').addEventListener('submit', (evento) => {
     evento.preventDefault()
-    concluir(salvarCorAberta, `Cor ${corAberta.nome} salva.`)
+    concluir(salvarCorAberta, `Cor ${corAberta.nome} salva.`, { botao: evento.submitter })
   })
-  porId('confirmar-remover-cor').addEventListener('click', () => concluir(() => removerCor(veiculo.id, corAberta.id), `Cor ${corAberta.nome} removida.`))
+  porId('confirmar-remover-cor').addEventListener('click', (evento) => concluir(() => removerCor(veiculo.id, corAberta.id), `Cor ${corAberta.nome} removida.`, { botao: evento.currentTarget, texto: 'Removendo…' }))
 
-  porId('confirmar-exclusao').addEventListener('click', () => concluir(() => excluirVeiculo(veiculo.id), 'Anúncio excluído.'))
+  porId('confirmar-exclusao').addEventListener('click', (evento) => concluir(() => excluirVeiculo(veiculo.id), 'Anúncio excluído.', { botao: evento.currentTarget, texto: 'Excluindo…' }))
 }
