@@ -121,6 +121,17 @@ describe('GET /api/veiculos/:slug', () => {
         expect(resposta.body).not.toContain('publicId')
     })
 
+    it('cada cor leva um link de WhatsApp por unidade, com a mensagem da cor', async () => {
+        await criarVeiculo()
+
+        const resposta = await app.inject({ method: 'GET', url: '/api/veiculos/shineray-jet-50-2026' })
+        const [preta] = resposta.json().cores
+
+        expect(preta.whatsapp.map((item: { unidade: string }) => item.unidade)).toEqual(['cabo', 'ponte-dos-carvalhos'])
+        expect(preta.whatsapp[0].link).toMatch(/^https:\/\/wa\.me\/558199990000\?text=.*cor%20Preta/)
+        expect(preta.whatsapp[1].link).toMatch(/^https:\/\/wa\.me\/5581988880000\?text=.*cor%20Preta/)
+    })
+
     it('esconde a promoção vencida', async () => {
         await criarVeiculo({ precoPromocionalCentavos: 800000, promocaoAte: ONTEM })
 

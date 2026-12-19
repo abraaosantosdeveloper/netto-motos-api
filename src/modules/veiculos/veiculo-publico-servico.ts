@@ -1,5 +1,4 @@
 import { listarMaisProcurados } from '../acessos/acesso-repositorio.js'
-import { env } from '../../config.js'
 import { MARCAS } from './categorias.js'
 import type { Marca } from './categorias.js'
 import { promocaoVigente } from './promocao.js'
@@ -13,6 +12,7 @@ import {
     listarCoresDisponiveis,
     listarVitrine,
 } from './veiculo-repositorio.js'
+import { UNIDADES } from './unidades.js'
 import { montarLinkWhatsapp, montarMensagemWhatsapp } from './veiculo-whatsapp.js'
 
 export type FiltrosDaVitrine = {
@@ -78,14 +78,18 @@ function paraCoresPublicas(veiculo: Veiculo, agora: Date) {
         precoCentavos: precoAtualCentavos(veiculo, agora),
     }
 
-    return veiculo.cores.map((cor) => ({
-        id: cor.id,
-        nome: cor.nome,
-        hex: cor.hex,
-        disponivel: cor.quantidade > 0,
-        fotos: cor.fotos.map((foto) => ({ url: foto.url })),
-        linkWhatsapp: montarLinkWhatsapp(env.WHATSAPP_LOJA, montarMensagemWhatsapp({ ...dadosDaMensagem, cor: cor.nome })),
-    }))
+    return veiculo.cores.map((cor) => {
+        const mensagem = montarMensagemWhatsapp({ ...dadosDaMensagem, cor: cor.nome })
+
+        return {
+            id: cor.id,
+            nome: cor.nome,
+            hex: cor.hex,
+            disponivel: cor.quantidade > 0,
+            fotos: cor.fotos.map((foto) => ({ url: foto.url })),
+            whatsapp: UNIDADES.map((unidade) => ({ unidade: unidade.id, link: montarLinkWhatsapp(unidade.whatsapp, mensagem) })),
+        }
+    })
 }
 
 function paraDetalhe(veiculo: Veiculo, agora: Date) {

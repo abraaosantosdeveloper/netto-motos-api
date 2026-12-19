@@ -110,9 +110,16 @@ const schemaCorPublica = {
         hex: { type: 'string' },
         disponivel: { type: 'boolean' },
         fotos: listaDeFotos,
-        linkWhatsapp: { type: 'string' },
+        whatsapp: {
+            type: 'array',
+            items: {
+                type: 'object',
+                properties: { unidade: { type: 'string' }, link: { type: 'string' } },
+                required: ['unidade', 'link'],
+            },
+        },
     },
-    required: ['id', 'nome', 'hex', 'disponivel', 'fotos', 'linkWhatsapp'],
+    required: ['id', 'nome', 'hex', 'disponivel', 'fotos', 'whatsapp'],
 } as const
 
 export const schemaDetalhe = {
