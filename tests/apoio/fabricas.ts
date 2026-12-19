@@ -22,6 +22,7 @@ export const EDICAO_MOTO = {
     versao: null,
     ano: 2026,
     km: 0,
+    condicao: null,
     precoCentavos: 899000,
     descricao: 'Moto de teste',
     fichaTecnica: { cilindradaCc: 50, potenciaCv: 3.5, combustivel: 'gasolina', partida: 'eletrica', tanqueLitros: 5 },
@@ -38,6 +39,7 @@ export const EDICAO_MOTO_USADA = {
     modelo: 'CG 160',
     ano: 2021,
     km: 18500,
+    condicao: 'seminova',
     descricao: 'Moto usada de teste',
     fichaTecnica: { cilindradaCc: 162.7, potenciaCv: 15, combustivel: 'flex', partida: 'eletrica', tanqueLitros: 14 },
 } as const

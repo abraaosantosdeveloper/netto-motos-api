@@ -18,6 +18,7 @@ Stack: Node 26, TypeScript, Fastify 5, Knex + PostgreSQL, Zod (variáveis de amb
 5. [Rotas públicas (vitrine)](#5-rotas-públicas-vitrine)
 6. [Login do painel](#6-login-do-painel)
 7. [Painel: veículos, cores, fotos e promoção](#7-painel-veículos-cores-fotos-e-promoção)
+   - [Condição da moto usada](#71-condição-da-moto-usada)
 8. [Banco de dados](#8-banco-de-dados)
 9. [Testes](#9-testes)
 10. [Deploy na Vercel](#10-deploy-na-vercel)
@@ -244,6 +245,12 @@ Prefixo `/api/admin/veiculos`. Todas as rotas exigem sessão.
 
 ---
 
+## 7.1 Condição da moto usada
+
+1. `condicao` (`seminova` ou `usada`) é **obrigatória em `moto_usada`** e tem de ser **null nas outras categorias** (400). Ela sai no painel e na vitrine (`condicao` no resumo e no detalhe), e o site a mostra junto do ano e do km.
+
+---
+
 ## 8. Banco de dados
 
 - Migrations em `src/db/migrations`:
@@ -252,7 +259,8 @@ Prefixo `/api/admin/veiculos`. Todas as rotas exigem sessão.
   - `003` sessão;
   - `004` acessos;
   - `005` cores com hex e fotos;
-  - `006` categoria moto usada.
+  - `006` categoria moto usada;
+  - `007` condição da moto usada (`veiculo.condicao`).
 - O código usa camelCase e o banco usa snake_case. A tradução fica em `db/knex.ts` (`wrapIdentifier` + `postProcessResponse`).
 - As cores ficam em `jsonb` (`[{ id, nome, hex, quantidade, fotos: [{ url, public_id }] }]`).
 - `disponivel` é uma coluna gerada (`cores @@ '$[*].quantidade > 0'`), com índices parciais para a vitrine.

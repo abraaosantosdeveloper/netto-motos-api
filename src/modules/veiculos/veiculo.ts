@@ -40,6 +40,9 @@ export type Cor = {
     fotos: Foto[]
 }
 
+// Só moto usada tem condição; nas outras categorias fica null
+export type Condicao = 'seminova' | 'usada'
+
 type Base = {
     id: number
     slug: string
@@ -48,6 +51,7 @@ type Base = {
     versao: string | null
     ano: number
     km: number
+    condicao: Condicao | null
     precoCentavos: number
     precoPromocionalCentavos: number | null
     promocaoAte: Date | null

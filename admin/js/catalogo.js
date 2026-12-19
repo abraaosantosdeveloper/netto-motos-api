@@ -11,6 +11,9 @@ export const CATEGORIAS = {
 
 export const ehUsado = (categoria) => CATEGORIAS[categoria].usado
 
+/** Só moto usada diz se é seminova ou usada (a API recusa condição nas outras categorias). */
+export const temCondicao = (categoria) => categoria === 'moto_usada'
+
 export const MARCAS = {
   shineray: 'Shineray',
   honda: 'Honda',

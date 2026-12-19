@@ -76,7 +76,7 @@ describe('GET /api/veiculos', () => {
         const resposta = await app.inject({ method: 'GET', url: '/api/veiculos', query: { categoria: 'moto_usada' } })
 
         expect(resposta.statusCode).toBe(200)
-        expect(resposta.json().itens).toEqual([expect.objectContaining({ slug: 'honda-cg-160-2021', categoria: 'moto_usada', km: 18500 })])
+        expect(resposta.json().itens).toEqual([expect.objectContaining({ slug: 'honda-cg-160-2021', categoria: 'moto_usada', km: 18500, condicao: 'seminova' })])
     })
 
     it('recusa filtro desconhecido ou marca fora da lista', async () => {

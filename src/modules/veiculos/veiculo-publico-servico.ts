@@ -64,6 +64,7 @@ function paraResumo(veiculo: Veiculo, agora: Date, corFiltrada?: string) {
         versao: veiculo.versao,
         ano: veiculo.ano,
         km: veiculo.km,
+        condicao: veiculo.condicao,
         precoCentavos: veiculo.precoCentavos,
         ...promocaoPublica(veiculo, agora),
         capa: capaDoVeiculo(veiculo, corFiltrada),
