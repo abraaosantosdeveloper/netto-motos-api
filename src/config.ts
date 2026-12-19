@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+const numeroDeWhatsapp = z.string().regex(/^55\d{10,11}$/, 'Use só dígitos, com 55 e DDD')
+
 const envSchema = z.object({
     PORTA: z.coerce.number().default(3000),
     DB_URL: z.url(),
@@ -7,7 +9,9 @@ const envSchema = z.object({
     ORIGENS_PERMITIDAS: z.string()
         .default('https://nettomotos.com.br,https://www.nettomotos.com.br,https://administracao.nettomotos.com.br')
         .transform((lista) => lista.split(',').map((origem) => origem.trim())),
-    WHATSAPP_LOJA: z.string().regex(/^\d{12,13}$/, 'Use só dígitos, com 55 e DDD'),
+    // WhatsApp de cada unidade da loja: só dígitos, com 55 e DDD
+    WHATSAPP_CABO: numeroDeWhatsapp,
+    WHATSAPP_PONTE_DOS_CARVALHOS: numeroDeWhatsapp,
     SEGREDO_ACESSOS: z.string().min(32),
     CLOUDINARY_CLOUD_NAME: z.string().min(1),
     CLOUDINARY_API_KEY: z.string().min(1),
