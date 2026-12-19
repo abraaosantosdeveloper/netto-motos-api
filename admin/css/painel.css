@@ -18,6 +18,10 @@
 .btn--danger { background: var(--color-danger-text); color: var(--white); }
 .btn--danger:hover { filter: brightness(0.9); color: var(--white); }
 
+/* envio em andamento: nada clicável até a resposta (enquantoEnvia em js/dom.js) */
+.is-sending { pointer-events: none; cursor: progress; }
+.is-sending .btn:has(.icon--spin) { opacity: 1; }
+
 .icon-btn--sm { width: 36px; height: 36px; }
 .icon-btn[hidden] { display: none; }
 

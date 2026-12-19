@@ -46,6 +46,29 @@ describe('GET /api/veiculos', () => {
         expect(resposta.json().total).toBe(1)
     })
 
+    it('busca por palavras em marca, modelo, versão e ano, sem diferenciar maiúsculas', async () => {
+        await criarVeiculo()
+        await criarVeiculo({ ...EDICAO_MOTO_USADA, slug: 'honda-cg-160-2021', cores: [cor('Preta', 1)] })
+
+        const slugsDaBusca = async (busca: string) => {
+            const resposta = await app.inject({ method: 'GET', url: '/api/veiculos', query: { busca } })
+            return resposta.json().itens.map((item: { slug: string }) => item.slug)
+        }
+
+        expect(await slugsDaBusca('JET')).toEqual(['shineray-jet-50-2026'])
+        expect(await slugsDaBusca('honda 2021')).toEqual(['honda-cg-160-2021'])
+        expect(await slugsDaBusca('honda 2026')).toEqual([])
+        expect(await slugsDaBusca('%')).toEqual([])
+    })
+
+    it('recusa busca vazia ou longa demais', async () => {
+        const vazia = await app.inject({ method: 'GET', url: '/api/veiculos', query: { busca: '   ' } })
+        const longa = await app.inject({ method: 'GET', url: '/api/veiculos', query: { busca: 'a'.repeat(61) } })
+
+        expect(vazia.statusCode).toBe(400)
+        expect(longa.statusCode).toBe(400)
+    })
+
     it('filtra motos usadas sem misturar com as novas', async () => {
         await criarVeiculo()
         await criarVeiculo({ ...EDICAO_MOTO_USADA, slug: 'honda-cg-160-2021', cores: [cor('Preta', 1)] })

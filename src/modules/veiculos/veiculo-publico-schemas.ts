@@ -3,6 +3,7 @@ import { CATEGORIAS, MARCAS } from './categorias.js'
 const PADRAO_DE_SLUG = '^[a-z0-9]+(-[a-z0-9]+)*$'
 const PAGINA_MAXIMA = 1000
 const TAMANHO_MAXIMO_DO_NOME_DA_COR = 40
+const TAMANHO_MAXIMO_DA_BUSCA = 60
 
 const textoOuNulo = { type: ['string', 'null'] } as const
 const dataOuNula = { type: ['string', 'null'], format: 'date-time' } as const
@@ -47,6 +48,8 @@ export const schemaFiltrosDaVitrine = {
         categoria: { type: 'string', enum: Object.keys(CATEGORIAS) },
         marca: { type: 'string', enum: Object.keys(MARCAS) },
         cor: { type: 'string', minLength: 1, maxLength: TAMANHO_MAXIMO_DO_NOME_DA_COR },
+        // Texto livre da busca do site; o pattern exige pelo menos um caractere que não seja espaço
+        busca: { type: 'string', minLength: 1, maxLength: TAMANHO_MAXIMO_DA_BUSCA, pattern: '\\S' },
         precoMinimo: { type: 'integer', minimum: 0 },
         precoMaximo: { type: 'integer', minimum: 1 },
         pagina: { type: 'integer', minimum: 1, maximum: PAGINA_MAXIMA, default: 1 },

@@ -132,7 +132,8 @@ Prefixo `/api`. Nenhuma pede login. Só aparecem veículos **disponíveis**, ou 
 
 Regras da vitrine:
 
-1. **Filtros de `GET /api/veiculos`:** `categoria` (`moto`, `moto_usada`, `bike_eletrica`, `carro`), `marca` (slug, ex.: `shineray`), `cor` (nome, sem diferenciar maiúsculas), `precoMinimo` e `precoMaximo` (centavos) e `pagina`. Filtro desconhecido gera 400.
+1. **Filtros de `GET /api/veiculos`:** `categoria` (`moto`, `moto_usada`, `bike_eletrica`, `carro`), `marca` (slug, ex.: `shineray`), `cor` (nome, sem diferenciar maiúsculas), `precoMinimo` e `precoMaximo` (centavos), `busca` e `pagina`. Filtro desconhecido gera 400.
+   - **`busca`** (até 60 caracteres, não pode ser só espaço): o texto é dividido em palavras e **cada palavra** precisa aparecer em marca, modelo, versão ou ano, sem diferenciar maiúsculas (`honda 2021` acha a CG 2021 da Honda). `%` e `_` contam como letras, não como curinga. É o que a busca do cabeçalho do site usa.
 2. **Ordem:** os mais novos primeiro (`criadoEm`).
 3. **Capa:** é a 1ª foto da 1ª cor com estoque. Com o filtro `cor=`, a capa passa a ser a foto dessa cor.
 4. **Ofertas:** promoções vigentes, ordenadas pela que acaba primeiro. **Novidades:** os últimos cadastrados.
