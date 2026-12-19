@@ -201,7 +201,7 @@ Prefixo `/api/admin/veiculos`. Todas as rotas exigem sessão.
 3. **Marcas aceitas** (`src/modules/veiculos/categorias.ts`): shineray, honda, yamaha, bajaj, avelloz, chevrolet, volkswagen, fiat, ford, renault, toyota, hyundai, jeep, peugeot e nissan. Uma marca fora da lista gera 400.
 4. **A ficha técnica depende da categoria.** Cada categoria tem o seu schema, e um campo de outra categoria gera 400:
    - **moto / moto_usada:** `cilindradaCc`, `potenciaCv`, `combustivel` (`gasolina`/`flex`), `partida` (`eletrica`/`pedal`/`eletrica_e_pedal`) e `tanqueLitros`;
-   - **bike_eletrica:** `potenciaW`, `bateriaV`, `bateriaAh`, `autonomiaKm`, `velocidadeMaxKmh` e, opcional, `recargaHoras`;
+   - **bike_eletrica:** `autonomiaKm`, `velocidadeMaxKmh` e, opcionais, `potenciaW`, `tipoBateria` (`litio`/`litio_ferro_fosfato`/`chumbo_acido`/`grafeno`/`niquel`/`outro`), `bateriaV`, `bateriaAh` e `recargaHoras`. Potência e bateria aceitam 0 (o lojista não sabe): vazio ou 0 não aparece no site;
    - **carro:** `motor`, `cambio` (`manual`/`automatico`), `combustivel` (flex, gasolina, etanol, diesel, hibrido, eletrico), `portas` (2 a 5) e, opcional, `finalPlaca` (só o último dígito, nunca a placa inteira).
 5. **Slug automático:** gerado de marca + modelo + versão + ano, sem acentos, em minúsculas e com hífens (`shineray-jet-125-ss-2026`). Se já existir, ganha `-2`, `-3` e assim por diante. Se dois cadastros simultâneos disputarem o mesmo slug, um deles recebe 409.
 6. **A categoria não muda depois de publicada** (422), porque as fotos ficam na pasta da categoria. Para mudar, é preciso cadastrar outro anúncio.

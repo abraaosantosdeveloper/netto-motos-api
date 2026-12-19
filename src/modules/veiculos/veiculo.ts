@@ -8,8 +8,12 @@ export type FichaMoto = {
     tanqueLitros?: number
 }
 
+export type TipoDeBateria = 'litio' | 'litio_ferro_fosfato' | 'chumbo_acido' | 'grafeno' | 'niquel' | 'outro'
+
+// potência, tipo, volts e amperes da bateria são opcionais; 0 = não informado (o site não mostra)
 export type FichaBikeEletrica = {
     potenciaW?: number
+    tipoBateria?: TipoDeBateria
     bateriaV?: number
     bateriaAh?: number
     autonomiaKm?: number

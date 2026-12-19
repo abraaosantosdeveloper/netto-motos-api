@@ -138,13 +138,49 @@ describe('cadastro', () => {
     })
 })
 
+describe('ficha da bike elétrica', () => {
+    const PASTA_BIKES = 'netto-motos/bikes_eletricas/'
+    const FICHA_BIKE = { potenciaW: 800, tipoBateria: 'litio', bateriaV: 48, bateriaAh: 20, autonomiaKm: 40, velocidadeMaxKmh: 32 }
+    const bike = (fichaTecnica: Record<string, unknown>) => ({
+        ...EDICAO_MOTO,
+        categoria: 'bike_eletrica',
+        modelo: 'Scooter X',
+        fichaTecnica,
+        cor: entradaCor('Preta', [`${PASTA_BIKES}preta-1`]),
+    })
+
+    it('guarda o tipo da bateria e aceita 0 em potência, volts e amperes (não informado)', async () => {
+        const resposta = await app.inject({ method: 'POST', url: URL_BASE, cookies, payload: bike({ ...FICHA_BIKE, potenciaW: 0, tipoBateria: 'chumbo_acido', bateriaV: 0, bateriaAh: 0 }) })
+
+        expect(resposta.statusCode).toBe(201)
+        expect(resposta.json().fichaTecnica).toMatchObject({ potenciaW: 0, tipoBateria: 'chumbo_acido', bateriaV: 0, bateriaAh: 0 })
+    })
+
+    it('potência e bateria são opcionais', async () => {
+        const resposta = await app.inject({ method: 'POST', url: URL_BASE, cookies, payload: bike({ autonomiaKm: 40, velocidadeMaxKmh: 32 }) })
+
+        expect(resposta.statusCode).toBe(201)
+    })
+
+    it('recusa tipo de bateria fora da lista e valores negativos', async () => {
+        const respostas = await Promise.all([
+            { ...FICHA_BIKE, tipoBateria: 'nuclear' },
+            { ...FICHA_BIKE, potenciaW: -1 },
+            { ...FICHA_BIKE, bateriaV: -48 },
+            { ...FICHA_BIKE, bateriaAh: -1 },
+        ].map((ficha) => app.inject({ method: 'POST', url: URL_BASE, cookies, payload: bike(ficha) })))
+
+        expect(respostas.map((resposta) => resposta.statusCode)).toEqual([400, 400, 400, 400])
+    })
+})
+
 describe('edição', () => {
     it('não deixa mudar a categoria do anúncio', async () => {
         const veiculo = await criarVeiculo()
         const comoBike = {
             ...EDICAO_MOTO,
             categoria: 'bike_eletrica',
-            fichaTecnica: { potenciaW: 800, bateriaV: 48, bateriaAh: 20, autonomiaKm: 40, velocidadeMaxKmh: 32 },
+            fichaTecnica: { potenciaW: 800, tipoBateria: 'litio', bateriaV: 48, bateriaAh: 20, autonomiaKm: 40, velocidadeMaxKmh: 32 },
         }
 
         const resposta = await app.inject({ method: 'PUT', url: `${URL_BASE}/${veiculo.id}`, cookies, payload: comoBike })

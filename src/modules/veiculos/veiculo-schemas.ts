@@ -16,6 +16,9 @@ const texto = (maximo: number) => ({ type: 'string', minLength: 1, maxLength: ma
 const textoOpcional = (maximo: number) => ({ type: ['string', 'null'], minLength: 1, maxLength: maximo, default: null }) as const
 const inteiroPositivo = { type: 'integer', minimum: 1 } as const
 const numeroPositivo = { type: 'number', exclusiveMinimum: 0 } as const
+// Potência e bateria são opcionais e aceitam 0: o lojista nem sempre sabe (o site não mostra o campo vazio nem o 0)
+const inteiroOuNaoInformado = { type: 'integer', minimum: 0 } as const
+const numeroOuNaoInformado = { type: 'number', minimum: 0 } as const
 const dataHora = { type: 'string', format: 'date-time' } as const
 const mensagemDeErro = { type: 'object', properties: { mensagem: { type: 'string' } } } as const
 
@@ -34,14 +37,17 @@ const fichaMoto = {
     },
 } as const
 
+export const TIPOS_DE_BATERIA = ['litio', 'litio_ferro_fosfato', 'chumbo_acido', 'grafeno', 'niquel', 'outro'] as const
+
 const fichaBikeEletrica = {
     type: 'object',
     additionalProperties: false,
-    required: ['potenciaW', 'bateriaV', 'bateriaAh', 'autonomiaKm', 'velocidadeMaxKmh'],
+    required: ['autonomiaKm', 'velocidadeMaxKmh'],
     properties: {
-        potenciaW: inteiroPositivo,
-        bateriaV: numeroPositivo,
-        bateriaAh: numeroPositivo,
+        potenciaW: inteiroOuNaoInformado,
+        tipoBateria: { enum: TIPOS_DE_BATERIA },
+        bateriaV: numeroOuNaoInformado,
+        bateriaAh: numeroOuNaoInformado,
         autonomiaKm: inteiroPositivo,
         velocidadeMaxKmh: inteiroPositivo,
         recargaHoras: numeroPositivo,
