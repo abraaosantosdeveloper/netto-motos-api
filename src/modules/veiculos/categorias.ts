@@ -1,6 +1,10 @@
 export const CATEGORIAS = {
     moto: {
-        nome: 'Moto novas'
+        nome: 'Motos novas'
+    },
+
+    moto_usada: {
+        nome: 'Motos usadas'
     },
 
     bike_eletrica: {

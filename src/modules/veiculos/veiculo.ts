@@ -60,6 +60,7 @@ type Base = {
 
 export type Veiculo =
     | Base & { categoria: 'moto', fichaTecnica: FichaMoto }
+    | Base & { categoria: 'moto_usada', fichaTecnica: FichaMoto }
     | Base & { categoria: 'bike_eletrica', fichaTecnica: FichaBikeEletrica }
     | Base & { categoria: 'carro', fichaTecnica: FichaCarro }
 

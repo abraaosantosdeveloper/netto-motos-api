@@ -28,6 +28,19 @@ export const EDICAO_MOTO = {
 } as const
 
 export const PASTA_MOTOS = 'netto-motos/motos/'
+export const PASTA_MOTOS_USADAS = 'netto-motos/motos_usadas/'
+
+// Moto usada: a mesma ficha da moto nova, com quilometragem
+export const EDICAO_MOTO_USADA = {
+    ...EDICAO_MOTO,
+    categoria: 'moto_usada',
+    marca: 'honda',
+    modelo: 'CG 160',
+    ano: 2021,
+    km: 18500,
+    descricao: 'Moto usada de teste',
+    fichaTecnica: { cilindradaCc: 162.7, potenciaCv: 15, combustivel: 'flex', partida: 'eletrica', tanqueLitros: 14 },
+} as const
 
 // Cada cor tem estoque e fotos próprias; nenhuma cor existe sem foto
 export function cor(nome: string, quantidade: number, hex = '#111111'): Cor {

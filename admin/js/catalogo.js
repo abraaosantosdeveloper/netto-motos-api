@@ -1,11 +1,15 @@
 // Listas fixas do painel: categorias, marcas e os campos da ficha técnica de cada categoria.
 // Precisam bater com src/modules/veiculos/categorias.ts e com os schemas da API (campo a mais = 400).
 
+// usado: true mostra a quilometragem no cadastro (seminovo tem km; novo sai com 0)
 export const CATEGORIAS = {
-  moto: { nome: 'Moto nova' },
-  bike_eletrica: { nome: 'Bike elétrica' },
-  carro: { nome: 'Carro usado' },
+  moto: { nome: 'Moto nova', usado: false },
+  moto_usada: { nome: 'Moto usada', usado: true },
+  bike_eletrica: { nome: 'Bike elétrica', usado: false },
+  carro: { nome: 'Carro usado', usado: true },
 }
+
+export const ehUsado = (categoria) => CATEGORIAS[categoria].usado
 
 export const MARCAS = {
   shineray: 'Shineray',
@@ -31,6 +35,7 @@ export const MARCAS = {
  */
 export const MARCAS_POR_CATEGORIA = {
   moto: ['shineray', 'honda', 'yamaha', 'bajaj', 'avelloz'],
+  moto_usada: ['shineray', 'honda', 'yamaha', 'bajaj', 'avelloz'],
   bike_eletrica: ['shineray', 'avelloz'],
   carro: ['chevrolet', 'volkswagen', 'fiat', 'ford', 'renault', 'toyota', 'hyundai', 'jeep', 'peugeot', 'nissan', 'honda'],
 }
@@ -43,18 +48,21 @@ const COMBUSTIVEIS_DO_CARRO = { flex: 'Flex', gasolina: 'Gasolina', etanol: 'Eta
 const PARTIDAS = { eletrica: 'Elétrica', pedal: 'Pedal', eletrica_e_pedal: 'Elétrica e pedal' }
 const CAMBIOS = { manual: 'Manual', automatico: 'Automático' }
 
+const CAMPOS_DA_MOTO = [
+  { campo: 'cilindradaCc', rotulo: 'Cilindrada (cc)', tipo: 'decimal' },
+  { campo: 'potenciaCv', rotulo: 'Potência (cv)', tipo: 'decimal' },
+  { campo: 'combustivel', rotulo: 'Combustível', tipo: 'lista', opcoes: COMBUSTIVEIS_DA_MOTO },
+  { campo: 'partida', rotulo: 'Partida', tipo: 'lista', opcoes: PARTIDAS },
+  { campo: 'tanqueLitros', rotulo: 'Tanque (litros)', tipo: 'decimal' },
+]
+
 /**
- * Campos da ficha de cada categoria.
+ * Campos da ficha de cada categoria (moto nova e usada têm a mesma ficha).
  * tipo: 'inteiro' | 'decimal' | 'texto' | 'lista'. Campo sem "opcional" é obrigatório.
  */
 export const CAMPOS_DA_FICHA = {
-  moto: [
-    { campo: 'cilindradaCc', rotulo: 'Cilindrada (cc)', tipo: 'decimal' },
-    { campo: 'potenciaCv', rotulo: 'Potência (cv)', tipo: 'decimal' },
-    { campo: 'combustivel', rotulo: 'Combustível', tipo: 'lista', opcoes: COMBUSTIVEIS_DA_MOTO },
-    { campo: 'partida', rotulo: 'Partida', tipo: 'lista', opcoes: PARTIDAS },
-    { campo: 'tanqueLitros', rotulo: 'Tanque (litros)', tipo: 'decimal' },
-  ],
+  moto: CAMPOS_DA_MOTO,
+  moto_usada: CAMPOS_DA_MOTO,
   bike_eletrica: [
     { campo: 'potenciaW', rotulo: 'Motor (W)', tipo: 'inteiro' },
     { campo: 'bateriaV', rotulo: 'Bateria (V)', tipo: 'decimal' },

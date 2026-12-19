@@ -5,7 +5,7 @@
 //   Se só a cor é nova, ela entra no mesmo anúncio. Se QUALQUER dado do modelo mudou, vira um anúncio novo.
 // Nenhuma cor entra sem foto. As fotos sobem antes ao Cloudinary, na pasta da categoria.
 import { adicionarCor, buscarVeiculo, criarVeiculo, salvarVeiculo } from './api.js'
-import { CAMPOS_DA_FICHA, CATEGORIAS, marcasDaCategoria, nomeDoVeiculo } from './catalogo.js'
+import { CAMPOS_DA_FICHA, CATEGORIAS, ehUsado, marcasDaCategoria, nomeDoVeiculo } from './catalogo.js'
 import { criar, criarAmostra, porId } from './dom.js'
 import { montarCamposDaCor, montarGradeDeFotos } from './editor-de-cor.js'
 import { subirFoto } from './fotos.js'
@@ -61,11 +61,11 @@ function criarCampoDaFicha({ campo, rotulo, tipo, opcoes, opcional }, valor) {
   return criar('label', { class: 'field' }, [opcional ? `${rotulo} (opcional)` : rotulo, entrada])
 }
 
-/** A ficha e as marcas mudam com a categoria; a quilometragem só aparece para carro usado. */
+/** A ficha e as marcas mudam com a categoria; a quilometragem só aparece para usados (moto e carro). */
 function mostrarCamposDaCategoria(categoria, ficha = {}, marca = campos.marca.value) {
   campos.marca.replaceChildren(...opcoesDeLista(marcasDaCategoria(categoria), marca))
   porId('campos-ficha').replaceChildren(...CAMPOS_DA_FICHA[categoria].map((definicao) => criarCampoDaFicha(definicao, ficha[definicao.campo])))
-  porId('campo-km').hidden = categoria !== 'carro'
+  porId('campo-km').hidden = !ehUsado(categoria)
 }
 
 const NUMERICOS = ['inteiro', 'decimal']
@@ -95,7 +95,7 @@ function lerEdicao() {
     modelo: campos.modelo.value.trim(),
     versao: campos.versao.value.trim() || null,
     ano: Number(campos.ano.value),
-    km: categoria === 'carro' ? Number(campos.km.value) : 0,
+    km: ehUsado(categoria) ? Number(campos.km.value) : 0,
     precoCentavos,
     descricao: campos.descricao.value.trim() || null,
     fichaTecnica: lerFicha(categoria),
