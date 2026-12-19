@@ -5,7 +5,7 @@
 //   Se só a cor é nova, ela entra no mesmo anúncio. Se QUALQUER dado do modelo mudou, vira um anúncio novo.
 // Nenhuma cor entra sem foto. As fotos sobem antes ao Cloudinary, na pasta da categoria.
 import { adicionarCor, buscarVeiculo, criarVeiculo, salvarVeiculo } from './api.js'
-import { CAMPOS_DA_FICHA, CATEGORIAS, ehUsado, marcasDaCategoria, nomeDoVeiculo } from './catalogo.js'
+import { CAMPOS_DA_FICHA, CATEGORIAS, ehUsado, marcasDaCategoria, nomeDoVeiculo, temCondicao } from './catalogo.js'
 import { criar, criarAmostra, enquantoEnvia, porId } from './dom.js'
 import { montarCamposDaCor, montarGradeDeFotos } from './editor-de-cor.js'
 import { subirFoto } from './fotos.js'
@@ -61,11 +61,12 @@ function criarCampoDaFicha({ campo, rotulo, tipo, opcoes, opcional }, valor) {
   return criar('label', { class: 'field' }, [opcional ? `${rotulo} (opcional)` : rotulo, entrada])
 }
 
-/** A ficha e as marcas mudam com a categoria; a quilometragem só aparece para usados (moto e carro). */
+/** A ficha e as marcas mudam com a categoria; a quilometragem só aparece para usados (moto e carro) e a condição só para moto usada. */
 function mostrarCamposDaCategoria(categoria, ficha = {}, marca = campos.marca.value) {
   campos.marca.replaceChildren(...opcoesDeLista(marcasDaCategoria(categoria), marca))
   porId('campos-ficha').replaceChildren(...CAMPOS_DA_FICHA[categoria].map((definicao) => criarCampoDaFicha(definicao, ficha[definicao.campo])))
   porId('campo-km').hidden = !ehUsado(categoria)
+  porId('campo-condicao').hidden = !temCondicao(categoria)
 }
 
 const NUMERICOS = ['inteiro', 'decimal']
@@ -96,6 +97,7 @@ function lerEdicao() {
     versao: campos.versao.value.trim() || null,
     ano: Number(campos.ano.value),
     km: ehUsado(categoria) ? Number(campos.km.value) : 0,
+    condicao: temCondicao(categoria) ? campos.condicao.value : null,
     precoCentavos,
     descricao: campos.descricao.value.trim() || null,
     fichaTecnica: lerFicha(categoria),
@@ -110,6 +112,7 @@ const edicaoDe = (salvo) => ({
   versao: salvo.versao,
   ano: salvo.ano,
   km: salvo.km,
+  condicao: salvo.condicao,
   precoCentavos: salvo.precoCentavos,
   descricao: salvo.descricao,
   fichaTecnica: fichaEmOrdem(salvo.categoria, (campo) => salvo.fichaTecnica[campo]),
@@ -193,6 +196,7 @@ function preencher() {
   campos.versao.value = veiculo?.versao ?? ''
   campos.ano.value = veiculo?.ano ?? new Date().getFullYear()
   campos.km.value = veiculo?.km ?? 0
+  campos.condicao.value = veiculo?.condicao ?? 'seminova'
   campos.preco.value = veiculo ? centavosParaCampo(veiculo.precoCentavos) : ''
   campos.descricao.value = veiculo?.descricao ?? ''
   mostrarCamposDaCategoria(categoria, veiculo?.fichaTecnica, veiculo?.marca)

@@ -84,7 +84,17 @@ describe('cadastro', () => {
         const resposta = await app.inject({ method: 'POST', url: URL_BASE, cookies, payload })
 
         expect(resposta.statusCode).toBe(201)
-        expect(resposta.json()).toMatchObject({ categoria: 'moto_usada', slug: 'honda-cg-160-2021', km: 18500 })
+        expect(resposta.json()).toMatchObject({ categoria: 'moto_usada', slug: 'honda-cg-160-2021', km: 18500, condicao: 'seminova' })
+    })
+
+    it('moto usada exige a condição (seminova ou usada); as outras categorias não têm condição', async () => {
+        const usada = (condicao: unknown) => ({ ...EDICAO_MOTO_USADA, condicao, cor: entradaCor('Preta', [`${PASTA_MOTOS_USADAS}preta-1`]) })
+
+        for (const condicao of [null, 'nova']) {
+            expect((await app.inject({ method: 'POST', url: URL_BASE, cookies, payload: usada(condicao) })).statusCode).toBe(400)
+        }
+        const nova = { ...EDICAO_MOTO, condicao: 'usada', cor: entradaCor('Bege') }
+        expect((await app.inject({ method: 'POST', url: URL_BASE, cookies, payload: nova })).statusCode).toBe(400)
     })
 
     it('recusa moto usada com foto da pasta das motos novas', async () => {

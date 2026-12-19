@@ -65,6 +65,7 @@ const propriedadesDoResumo = {
     versao: textoOuNulo,
     ano: { type: 'integer' },
     km: { type: 'integer' },
+    condicao: textoOuNulo,
     precoCentavos: { type: 'integer' },
     precoPromocionalCentavos: { type: ['integer', 'null'] },
     promocaoAte: dataOuNula,

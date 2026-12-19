@@ -64,6 +64,15 @@ const fichaCarro = {
 // Moto usada tem a mesma ficha da moto nova; o que muda é a quilometragem, que vem fora da ficha
 const FICHAS = { moto: fichaMoto, moto_usada: fichaMoto, bike_eletrica: fichaBikeEletrica, carro: fichaCarro }
 
+export const CONDICOES = ['seminova', 'usada'] as const
+
+// Moto usada precisa dizer se é seminova ou usada; as outras categorias não têm condição (null)
+const condicaoConformeCategoria = {
+    if: { properties: { categoria: { const: 'moto_usada' } } },
+    then: { properties: { condicao: { enum: CONDICOES } } },
+    else: { properties: { condicao: { type: 'null' } } },
+} as const
+
 // A categoria escolhe o schema da ficha (if/then do JSON Schema)
 const fichaConformeCategoria = Object.entries(FICHAS).map(([categoria, ficha]) => ({
     if: { properties: { categoria: { const: categoria } } },
@@ -92,6 +101,7 @@ const camposDoVeiculo = {
     versao: textoOpcional(80),
     ano: { type: 'integer', minimum: 1950, maximum: 2100 },
     km: { type: 'integer', minimum: 0, default: 0 },
+    condicao: { type: ['string', 'null'], default: null },
     precoCentavos: inteiroPositivo,
     descricao: textoOpcional(5000),
     fichaTecnica: { type: 'object' },
@@ -119,7 +129,7 @@ const entradaVeiculo = {
     additionalProperties: false,
     required: [...obrigatorios, 'cor'],
     properties: { ...camposDoVeiculo, cor: entradaCor },
-    allOf: fichaConformeCategoria,
+    allOf: [...fichaConformeCategoria, condicaoConformeCategoria],
 } as const
 
 const edicaoVeiculo = {
@@ -127,7 +137,7 @@ const edicaoVeiculo = {
     additionalProperties: false,
     required: obrigatorios,
     properties: camposDoVeiculo,
-    allOf: fichaConformeCategoria,
+    allOf: [...fichaConformeCategoria, condicaoConformeCategoria],
 } as const
 
 const alteracaoCor = {
@@ -222,6 +232,7 @@ const veiculoDoPainel = {
         versao: { type: ['string', 'null'] },
         ano: { type: 'integer' },
         km: { type: 'integer' },
+        condicao: { type: ['string', 'null'] },
         precoCentavos: { type: 'integer' },
         precoPromocionalCentavos: { type: ['integer', 'null'] },
         promocaoAte: { type: ['string', 'null'], format: 'date-time' },
