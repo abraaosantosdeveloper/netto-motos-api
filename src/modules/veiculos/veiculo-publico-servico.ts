@@ -19,6 +19,7 @@ export type FiltrosDaVitrine = {
     categoria?: Categoria
     marca?: Marca
     cor?: string
+    busca?: string
     precoMinimo?: number
     precoMaximo?: number
     pagina: number
@@ -121,6 +122,7 @@ export async function listarVitrinePublica(filtros: FiltrosDaVitrine, agora: Dat
         categoria: filtros.categoria,
         marca: filtros.marca,
         cor: filtros.cor,
+        busca: filtros.busca,
         precoMinimoCentavos: filtros.precoMinimo,
         precoMaximoCentavos: filtros.precoMaximo,
         pagina: filtros.pagina,

@@ -14,6 +14,7 @@ export type FiltrosDaVitrine = {
     categoria?: Categoria
     marca?: string
     cor?: string
+    busca?: string
     precoMinimoCentavos?: number
     precoMaximoCentavos?: number
     pagina: number
@@ -64,13 +65,23 @@ const comCorEmEstoque = (nome: string) => db.raw(
 
 const disponiveis = () => db('veiculo').where({ disponivel: true })
 
+// Busca do site: cada palavra precisa aparecer em marca, modelo, versão ou ano (sem diferenciar maiúsculas).
+// % e _ digitados valem como texto, não como curinga do LIKE
+const escaparCuringas = (texto: string) => texto.replace(/[\\%_]/g, '\\$&')
+const textoDoAnuncioContem = (palavra: string) => db.raw(
+    'concat_ws(\' \', ??, ??, ??, ??::text) ilike ?',
+    ['marca', 'modelo', 'versao', 'ano', `%${escaparCuringas(palavra)}%`],
+)
+const palavrasDaBusca = (busca: string) => busca.trim().split(/\s+/).filter(Boolean)
+
 // ---------- Vitrine pública (só veículos com estoque) ----------
 
-export async function listarVitrine({ categoria, marca, cor, precoMinimoCentavos, precoMaximoCentavos, pagina }: FiltrosDaVitrine): Promise<Pagina> {
+export async function listarVitrine({ categoria, marca, cor, busca, precoMinimoCentavos, precoMaximoCentavos, pagina }: FiltrosDaVitrine): Promise<Pagina> {
     const consulta = disponiveis().modify((filtrada) => {
         if (categoria) filtrada.where({ categoria })
         if (marca) filtrada.where({ marca })
         if (cor) filtrada.whereRaw(comCorEmEstoque(cor))
+        if (busca) palavrasDaBusca(busca).forEach((palavra) => filtrada.whereRaw(textoDoAnuncioContem(palavra)))
         if (precoMinimoCentavos !== undefined) filtrada.where(precoAtual(), '>=', precoMinimoCentavos)
         if (precoMaximoCentavos !== undefined) filtrada.where(precoAtual(), '<=', precoMaximoCentavos)
     })
