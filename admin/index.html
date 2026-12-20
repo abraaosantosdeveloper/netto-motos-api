@@ -23,7 +23,7 @@
         <span class="logo-link"><svg class="logo" aria-hidden="true"><use href="./img/logo.svg#logo" /></svg><span class="sr-only">Netto Motos</span></span>
 
         <!-- Etapa 1: e-mail e senha -->
-        <form id="etapa-senha" novalidate>
+        <form id="etapa-senha" method="post" action="./" novalidate>
           <div class="login-card__head">
             <h1 class="login-card__title">Entrar no painel</h1>
             <p class="login-card__sub">Acesso do administrador da loja.</p>
@@ -40,7 +40,7 @@
         </form>
 
         <!-- Etapa 2: código de 6 dígitos enviado por e-mail -->
-        <form id="etapa-codigo" novalidate hidden>
+        <form id="etapa-codigo" method="post" action="./" novalidate hidden>
           <button type="button" class="back-btn" id="voltar">← Voltar</button>
           <div class="login-card__head">
             <h1 class="login-card__title">Confirme o código</h1>
