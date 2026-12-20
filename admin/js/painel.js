@@ -195,22 +195,74 @@ function aplicarFiltros(novos) {
 
 // ---------- Adicionar modelo existente ----------
 
+// Duas etapas na mesma janela (regra de modais: nunca janela sobre janela): os modelos e as cores de um modelo.
+// Ao trocar, a etapa que sai desliza para um lado e a nova entra pelo outro.
+const SEM_MOVIMENTO = window.matchMedia('(prefers-reduced-motion: reduce)')
+const DURACAO_DA_TROCA_MS = 220
+let modeloAberto = null
+
+async function trocarEtapaDoExistente(etapa) {
+  const avancando = etapa === 'cores'
+  const paineis = [...document.querySelectorAll('[data-etapa-existente]')]
+  const saindo = paineis.find((painel) => !painel.hidden)
+  const entrando = paineis.find((painel) => painel.dataset.etapaExistente === etapa)
+  const deslocamento = avancando ? '-32px' : '32px'
+
+  if (saindo && saindo !== entrando && !SEM_MOVIMENTO.matches) {
+    await saindo.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${deslocamento})` }], { duration: DURACAO_DA_TROCA_MS / 2, easing: 'ease-in' }).finished
+  }
+  paineis.forEach((painel) => { painel.hidden = painel !== entrando })
+  porId('existente-voltar').hidden = !avancando
+  porId('existente-titulo').textContent = avancando ? 'Cores disponíveis' : 'Adicionar modelo existente'
+  if (!SEM_MOVIMENTO.matches) {
+    entrando.animate([{ opacity: 0, transform: `translateX(${avancando ? '32px' : '-32px'})` }, { opacity: 1, transform: 'none' }], { duration: DURACAO_DA_TROCA_MS, easing: 'ease-out' })
+  }
+}
+
+async function derivarDoExistente(veiculo) {
+  await fecharJanela(porId('janela-existente'))
+  derivar(veiculo.id)
+}
+
+const quantidadeDaCor = (cor) => cor.quantidade > 0
+  ? criar('span', { class: 'color-stock__qty', texto: contar(cor.quantidade, 'em estoque', 'em estoque') })
+  : criar('span', { class: 'color-stock__qty color-stock__qty--sold', texto: 'Esgotada' })
+
+function mostrarCoresDoModelo(veiculo) {
+  modeloAberto = veiculo
+  porId('existente-foto').replaceChildren(criarFoto(capaDoVeiculo(veiculo), { width: 56, height: 42 }))
+  porId('existente-nome').textContent = nomeDoVeiculo(veiculo)
+  porId('existente-meta').textContent = `${CATEGORIAS[veiculo.categoria].nome} · ${veiculo.ano}`
+  porId('existente-cores').replaceChildren(...veiculo.cores.map((cor) => criar('li', { class: 'color-stock' }, [
+    criarAmostra(cor.hex),
+    criar('span', { class: 'color-stock__name', texto: cor.nome }),
+    quantidadeDaCor(cor),
+  ])))
+  trocarEtapaDoExistente('cores')
+}
+
+function criarCartaoDoModelo(veiculo) {
+  const principal = criar('button', { type: 'button', class: 'model-card__main', 'aria-label': `Usar ${nomeDoVeiculo(veiculo)} como base` }, [
+    criar('span', { class: 'vrow__thumb' }, [criarFoto(capaDoVeiculo(veiculo), { width: 64, height: 48, loading: 'lazy' })]),
+    blocoDoNome(veiculo, 'vrow__name'),
+  ])
+  principal.addEventListener('click', () => derivarDoExistente(veiculo))
+
+  const cores = criar('button', { type: 'button', class: 'model-card__colors' }, [
+    icone('i-palette'),
+    'Ver cores disponíveis',
+    icone('i-arrow-right', 'icon--arrow'),
+  ])
+  cores.addEventListener('click', () => mostrarCoresDoModelo(veiculo))
+  return criar('li', { class: 'model-card' }, [principal, cores])
+}
+
 function mostrarModelosExistentes() {
   const busca = porId('existente-busca').value.trim().toLowerCase()
   const encontrados = veiculos.filter((veiculo) => nomeDoVeiculo(veiculo).toLowerCase().includes(busca))
-  const itens = encontrados.map((veiculo) => {
-    const botao = criar('button', { type: 'button', class: 'pick' }, [
-      criar('span', { class: 'vrow__thumb' }, [criarFoto(capaDoVeiculo(veiculo), { width: 64, height: 48 })]),
-      blocoDoNome(veiculo, 'vrow__name'),
-      blocoDoEstoque(veiculo),
-    ])
-    botao.addEventListener('click', async () => {
-      await fecharJanela(porId('janela-existente'))
-      derivar(veiculo.id)
-    })
-    return criar('li', {}, [botao])
-  })
-  porId('existente-lista').replaceChildren(...(itens.length ? itens : [criar('li', { class: 'panel-empty', texto: 'Nenhum modelo encontrado.' })]))
+  porId('existente-lista').replaceChildren(...(encontrados.length
+    ? encontrados.map(criarCartaoDoModelo)
+    : [criar('li', { class: 'panel-empty', texto: 'Nenhum modelo encontrado.' })]))
 }
 
 // ---------- Início ----------
@@ -243,9 +295,15 @@ function prepararEventos() {
   porId('abrir-existente').addEventListener('click', () => {
     porId('existente-busca').value = ''
     mostrarModelosExistentes()
+    // sempre abre na lista de modelos, sem animação
+    document.querySelectorAll('[data-etapa-existente]').forEach((painel) => { painel.hidden = painel.dataset.etapaExistente !== 'modelos' })
+    porId('existente-voltar').hidden = true
+    porId('existente-titulo').textContent = 'Adicionar modelo existente'
     abrirJanela(janelaExistente)
   })
   porId('existente-busca').addEventListener('input', mostrarModelosExistentes)
+  porId('existente-voltar').addEventListener('click', () => trocarEtapaDoExistente('modelos'))
+  porId('existente-adicionar-cor').addEventListener('click', () => derivarDoExistente(modeloAberto))
 
   prepararAcoes()
   prepararFormulario()

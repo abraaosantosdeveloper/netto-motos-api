@@ -56,7 +56,7 @@ const opcoesDeLista = (opcoes, escolhida) => Object.entries(opcoes).map(([valor,
 function criarCampoDaFicha({ campo, rotulo, tipo, opcoes, opcional }, valor) {
   const nome = `ficha-${campo}`
   const entrada = tipo === 'lista'
-    ? criar('select', { name: nome, required: !opcional }, opcoesDeLista(opcoes, valor))
+    ? criar('select', { name: nome, required: !opcional }, [...(opcional ? [criar('option', { value: '', texto: 'Não informar' })] : []), ...opcoesDeLista(opcoes, valor)])
     : criar('input', { name: nome, required: !opcional, value: valor ?? '', inputmode: tipo === 'texto' ? null : 'decimal' })
   return criar('label', { class: 'field' }, [opcional ? `${rotulo} (opcional)` : rotulo, entrada])
 }

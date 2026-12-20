@@ -50,6 +50,7 @@ const COMBUSTIVEIS_DA_MOTO = { gasolina: 'Gasolina', flex: 'Flex' }
 const COMBUSTIVEIS_DO_CARRO = { flex: 'Flex', gasolina: 'Gasolina', etanol: 'Etanol', diesel: 'Diesel', hibrido: 'Híbrido', eletrico: 'Elétrico' }
 const PARTIDAS = { eletrica: 'Elétrica', pedal: 'Pedal', eletrica_e_pedal: 'Elétrica e pedal' }
 const CAMBIOS = { manual: 'Manual', automatico: 'Automático' }
+const TIPOS_DE_BATERIA = { litio: 'Lítio', litio_ferro_fosfato: 'Lítio ferro-fosfato (LiFePO4)', chumbo_acido: 'Chumbo-ácido', grafeno: 'Grafeno', niquel: 'Níquel (NiMH)', outro: 'Outro' }
 
 const CAMPOS_DA_MOTO = [
   { campo: 'cilindradaCc', rotulo: 'Cilindrada (cc)', tipo: 'decimal' },
@@ -67,10 +68,12 @@ export const CAMPOS_DA_FICHA = {
   moto: CAMPOS_DA_MOTO,
   moto_usada: CAMPOS_DA_MOTO,
   bike_eletrica: [
-    { campo: 'potenciaW', rotulo: 'Motor (W)', tipo: 'inteiro' },
-    { campo: 'bateriaV', rotulo: 'Bateria (V)', tipo: 'decimal' },
-    { campo: 'bateriaAh', rotulo: 'Bateria (Ah)', tipo: 'decimal' },
-    { campo: 'autonomiaKm', rotulo: 'Autonomia (km)', tipo: 'inteiro' },
+    { campo: 'potenciaW', rotulo: 'Motor (W)', tipo: 'inteiro', opcional: true },
+    { campo: 'tipoBateria', rotulo: 'Tipo de bateria', tipo: 'lista', opcoes: TIPOS_DE_BATERIA, opcional: true },
+    { campo: 'bateriaV', rotulo: 'Bateria (V)', tipo: 'decimal', opcional: true },
+    { campo: 'bateriaAh', rotulo: 'Bateria (Ah)', tipo: 'decimal', opcional: true },
+    { campo: 'autonomiaKm', rotulo: 'Autonomia (manual, km)', tipo: 'inteiro' },
+    { campo: 'autonomiaTestadaKm', rotulo: 'Autonomia testada (km)', tipo: 'inteiro', opcional: true },
     { campo: 'velocidadeMaxKmh', rotulo: 'Velocidade máxima (km/h)', tipo: 'inteiro' },
     { campo: 'recargaHoras', rotulo: 'Recarga (horas)', tipo: 'decimal', opcional: true },
   ],

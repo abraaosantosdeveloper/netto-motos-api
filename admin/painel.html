@@ -217,12 +217,27 @@
     <dialog class="sheet sheet--wide" id="janela-existente" role="dialog" aria-modal="true" aria-labelledby="existente-titulo">
       <div class="sheet__inner">
         <div class="sheet__head">
+          <button type="button" class="icon-btn" id="existente-voltar" aria-label="Voltar para os modelos" hidden><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-arrow-left" /></svg></button>
           <h2 class="sheet__title" id="existente-titulo">Adicionar modelo existente</h2>
           <button type="button" class="icon-btn" data-fechar aria-label="Fechar"><svg class="icon" aria-hidden="true"><use href="./img/sprite.svg#i-close" /></svg></button>
         </div>
-        <p class="hint">Escolha o modelo. O cadastro abre preenchido com os dados dele: escolha a cor nova e envie as fotos dela. Se mudar algum dado do modelo, vira um anúncio novo.</p>
-        <label class="field">Buscar modelo<input type="search" id="existente-busca" autocomplete="off" /></label>
-        <ul class="pick-list" id="existente-lista" role="list"></ul>
+
+        <!-- etapa 1: os modelos (cartão = abre o cadastro preenchido; "Ver cores disponíveis" leva à etapa 2) -->
+        <div class="sheet-pane" data-etapa-existente="modelos">
+          <p class="hint">Escolha o modelo. O cadastro abre preenchido com os dados dele: escolha a cor nova e envie as fotos dela. Se mudar algum dado do modelo, vira um anúncio novo.</p>
+          <label class="field">Buscar modelo<input type="search" id="existente-busca" autocomplete="off" /></label>
+          <ul class="model-cards" id="existente-lista" role="list"></ul>
+        </div>
+
+        <!-- etapa 2: as cores do modelo escolhido, na mesma janela -->
+        <div class="sheet-pane" data-etapa-existente="cores" hidden>
+          <div class="act-who">
+            <span class="act-who__thumb" id="existente-foto"></span>
+            <span class="act-who__text"><strong id="existente-nome"></strong><span id="existente-meta"></span></span>
+          </div>
+          <ul class="color-stock-list" id="existente-cores" role="list"></ul>
+          <button type="button" class="btn btn--primary" id="existente-adicionar-cor">Adicionar cor a este modelo</button>
+        </div>
       </div>
     </dialog>
 
