@@ -49,6 +49,7 @@ const fichaBikeEletrica = {
         bateriaV: numeroOuNaoInformado,
         bateriaAh: numeroOuNaoInformado,
         autonomiaKm: inteiroPositivo,
+        autonomiaTestadaKm: inteiroPositivo,
         velocidadeMaxKmh: inteiroPositivo,
         recargaHoras: numeroPositivo,
     },

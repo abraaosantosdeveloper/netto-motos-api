@@ -162,6 +162,13 @@ describe('ficha da bike elétrica', () => {
         expect(resposta.statusCode).toBe(201)
     })
 
+    it('guarda a autonomia testada ao lado da autonomia do manual', async () => {
+        const resposta = await app.inject({ method: 'POST', url: URL_BASE, cookies, payload: bike({ ...FICHA_BIKE, autonomiaTestadaKm: 35 }) })
+
+        expect(resposta.statusCode).toBe(201)
+        expect(resposta.json().fichaTecnica).toMatchObject({ autonomiaKm: 40, autonomiaTestadaKm: 35 })
+    })
+
     it('recusa tipo de bateria fora da lista e valores negativos', async () => {
         const respostas = await Promise.all([
             { ...FICHA_BIKE, tipoBateria: 'nuclear' },

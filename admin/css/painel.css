@@ -70,6 +70,58 @@
 
 .pick:hover { background: var(--color-bg-section); }
 .pick .vrow__name { flex: 1; }
+
+/* ---------- Adicionar modelo existente: um cartão por modelo ---------- */
+.model-cards { display: flex; flex-direction: column; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.model-card { overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-bg-surface); }
+
+.model-card__main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.model-card__main:hover, .model-card__colors:hover { background: var(--color-bg-section); }
+.model-card__main .vrow__name { flex: 1; }
+.model-card__main .vrow__name strong { font-size: 15px; line-height: 1.3; }
+.model-card__main .vrow__name span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.model-card__colors {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text);
+  font: 600 14px / 1.3 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.model-card__colors .icon { color: var(--color-accent); }
+.model-card__colors .icon--arrow { width: 16px; height: 16px; margin-left: auto; color: var(--color-text-secondary); }
+
+.color-stock-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.color-stock { display: flex; align-items: center; gap: var(--space-2); min-height: 48px; border-bottom: 1px solid var(--color-border); }
+.color-stock:last-child { border-bottom: 0; }
+.color-stock__name { flex: 1; font-weight: 600; }
+.color-stock__qty { color: var(--color-text-secondary); font-size: 13px; }
+.color-stock__qty--sold { color: var(--color-danger-text); }
+
+/* Etapas da mesma janela: a que sai desliza para um lado e a nova entra pelo outro (animação no JS) */
+.sheet-pane { display: flex; flex-direction: column; gap: 14px; }
+.sheet-pane[hidden] { display: none; }
 .act[hidden] { display: none; }
 .field[hidden] { display: none; }
 .panel-card > .btn--sm { align-self: flex-start; }

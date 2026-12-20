@@ -16,7 +16,9 @@ export type FichaBikeEletrica = {
     tipoBateria?: TipoDeBateria
     bateriaV?: number
     bateriaAh?: number
+    // autonomiaKm é a do manual do fabricante; autonomiaTestadaKm, a medida pela loja (opcional)
     autonomiaKm?: number
+    autonomiaTestadaKm?: number
     velocidadeMaxKmh?: number
     recargaHoras?: number
 }
