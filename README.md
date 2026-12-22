@@ -196,9 +196,9 @@ Prefixo `/api/admin/veiculos`. Todas as rotas exigem sessão.
 
 ### Veículo
 
-1. **Campos obrigatórios:** `categoria`, `marca`, `modelo`, `ano` (1950 a 2100), `precoCentavos` (> 0) e `fichaTecnica`. São opcionais `versao` (até 80), `descricao` (até 5000) e `km` (padrão 0).
+1. **Campos obrigatórios:** `categoria`, `marca` (opcional só em `bike_eletrica`), `modelo`, `ano` (1950 a 2100), `precoCentavos` (> 0) e `fichaTecnica`. São opcionais `versao` (até 80), `descricao` (até 5000) e `km` (padrão 0).
 2. **Categorias:** `moto` (Motos novas), `moto_usada` (Motos usadas), `bike_eletrica` (Bikes elétricas) e `carro` (Carros usados).
-3. **Marcas aceitas** (`src/modules/veiculos/categorias.ts`): shineray, honda, yamaha, bajaj, avelloz, chevrolet, volkswagen, fiat, ford, renault, toyota, hyundai, jeep, peugeot e nissan. Uma marca fora da lista gera 400.
+3. **Marcas aceitas** (`src/modules/veiculos/categorias.ts`): shineray, honda, yamaha, bajaj, avelloz, chevrolet, volkswagen, fiat, ford, renault, toyota, hyundai, jeep, peugeot e nissan. Uma marca fora da lista gera 400, **menos em `bike_eletrica`**: ali a marca pode ser digitada (até 40 caracteres) ou ficar `null` (não informada, e o site não a mostra). Marca da lista digitada à mão vira o slug dela (`Shineray` → `shineray`).
 4. **A ficha técnica depende da categoria.** Cada categoria tem o seu schema, e um campo de outra categoria gera 400:
    - **moto / moto_usada:** `cilindradaCc`, `potenciaCv`, `combustivel` (`gasolina`/`flex`), `partida` (`eletrica`/`pedal`/`eletrica_e_pedal`) e `tanqueLitros`;
    - **bike_eletrica:** `autonomiaKm` (a do manual), `velocidadeMaxKmh` e, opcionais, `autonomiaTestadaKm` (a medida pela loja), `potenciaW`, `tipoBateria` (`litio`/`litio_ferro_fosfato`/`chumbo_acido`/`grafeno`/`niquel`/`outro`), `bateriaV`, `bateriaAh` e `recargaHoras`. Potência e bateria aceitam 0 (o lojista não sabe): vazio ou 0 não aparece no site;
@@ -260,7 +260,8 @@ Prefixo `/api/admin/veiculos`. Todas as rotas exigem sessão.
   - `004` acessos;
   - `005` cores com hex e fotos;
   - `006` categoria moto usada;
-  - `007` condição da moto usada (`veiculo.condicao`).
+  - `007` condição da moto usada (`veiculo.condicao`);
+  - `008` marca opcional na bike elétrica (o CHECK `veiculo_marca_obrigatoria` a exige nas outras).
 - O código usa camelCase e o banco usa snake_case. A tradução fica em `db/knex.ts` (`wrapIdentifier` + `postProcessResponse`).
 - As cores ficam em `jsonb` (`[{ id, nome, hex, quantidade, fotos: [{ url, public_id }] }]`).
 - `disponivel` é uma coluna gerada (`cores @@ '$[*].quantidade > 0'`), com índices parciais para a vitrine.

@@ -181,6 +181,59 @@ describe('ficha da bike elétrica', () => {
     })
 })
 
+describe('marca da bike elétrica', () => {
+    const bike = (marca?: unknown) => ({
+        ...EDICAO_MOTO,
+        categoria: 'bike_eletrica',
+        marca,
+        modelo: 'Scooter X',
+        fichaTecnica: { autonomiaKm: 40, velocidadeMaxKmh: 32 },
+    })
+    const cadastrar = (edicao: object, foto = 'netto-motos/bikes_eletricas/preta-1') =>
+        app.inject({ method: 'POST', url: URL_BASE, cookies, payload: { ...edicao, cor: entradaCor('Preta', [foto]) } })
+
+    it('aceita ficar sem marca, e o slug sai só com o modelo', async () => {
+        const nula = await cadastrar(bike(null))
+        const ausente = await cadastrar(bike(), 'netto-motos/bikes_eletricas/preta-2')
+
+        expect(nula.statusCode).toBe(201)
+        expect(nula.json()).toMatchObject({ marca: null, slug: 'scooter-x-2026' })
+        expect(ausente.json()).toMatchObject({ marca: null, slug: 'scooter-x-2026-2' })
+    })
+
+    it('aceita marca digitada, e a que já está na lista vira o slug dela', async () => {
+        const nova = await cadastrar(bike('  Two   Dogs '))
+        const conhecida = await cadastrar(bike('SHINERAY'), 'netto-motos/bikes_eletricas/preta-2')
+
+        expect(nova.json()).toMatchObject({ marca: 'Two Dogs', slug: 'two-dogs-scooter-x-2026' })
+        expect(conhecida.json().marca).toBe('shineray')
+    })
+
+    it('a edição tira e devolve a marca', async () => {
+        const { id } = (await cadastrar(bike('Two Dogs'))).json()
+        const editar = (marca: unknown) => app.inject({ method: 'PUT', url: `${URL_BASE}/${id}`, cookies, payload: bike(marca) })
+
+        expect((await editar(null)).json().marca).toBeNull()
+        expect((await editar('Honda')).json().marca).toBe('honda')
+    })
+
+    it('recusa marca vazia, só com espaços ou longa demais', async () => {
+        for (const marca of ['', '   ', 'a'.repeat(41)]) {
+            expect((await cadastrar(bike(marca))).statusCode).toBe(400)
+        }
+    })
+
+    it('nas outras categorias a marca continua obrigatória e da lista', async () => {
+        for (const marca of [null, undefined, 'Two Dogs']) {
+            expect((await cadastrar({ ...EDICAO_MOTO, marca }, `${PASTA_MOTOS}preta-1`)).statusCode).toBe(400)
+        }
+    })
+
+    it('o banco recusa moto sem marca, mesmo fora da API', async () => {
+        await expect(criarVeiculo({ marca: null })).rejects.toThrow('veiculo_marca_obrigatoria')
+    })
+})
+
 describe('edição', () => {
     it('não deixa mudar a categoria do anúncio', async () => {
         const veiculo = await criarVeiculo()
