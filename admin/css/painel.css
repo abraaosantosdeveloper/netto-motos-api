@@ -159,3 +159,11 @@
 .notice--info { margin: 0; border-color: var(--color-border); background: var(--color-bg-section); color: var(--color-text); font-weight: 500; }
 .photo-add[hidden] { display: none; }
 .panel-card[hidden] { display: none; }
+
+/* ---------- Marca: lista, "Digite a Marca" e "Não informar a marca" (bike elétrica) ---------- */
+.brand-field { display: flex; flex-direction: column; gap: var(--space-2); width: 100%; }
+.brand-field :is(select, input):disabled { background: var(--color-bg-section); color: var(--color-text-secondary); opacity: 0.7; cursor: not-allowed; }
+
+@media (min-width: 768px) {
+  .brand-field { width: 220px; }
+}

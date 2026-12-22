@@ -1,4 +1,4 @@
-import { CATEGORIAS, MARCAS } from './categorias.js'
+import { CATEGORIAS, CATEGORIA_COM_MARCA_LIVRE, MARCAS } from './categorias.js'
 import type { Categoria } from './categorias.js'
 import type { NovoVeiculo } from './veiculo.js'
 
@@ -80,6 +80,12 @@ const condicaoConformeCategoria = {
     else: { properties: { condicao: { type: 'null' } } },
 } as const
 
+// Bike elétrica aceita marca digitada ou nenhuma (null); nas outras a marca é obrigatória e vem da lista
+const marcaConformeCategoria = {
+    if: { properties: { categoria: { const: CATEGORIA_COM_MARCA_LIVRE } } },
+    else: { required: ['marca'], properties: { marca: { enum: Object.keys(MARCAS) } } },
+} as const
+
 // A categoria escolhe o schema da ficha (if/then do JSON Schema)
 const fichaConformeCategoria = Object.entries(FICHAS).map(([categoria, ficha]) => ({
     if: { properties: { categoria: { const: categoria } } },
@@ -103,7 +109,8 @@ const entradaCor = {
 
 const camposDoVeiculo = {
     categoria: { enum: Object.keys(CATEGORIAS) },
-    marca: { enum: Object.keys(MARCAS) },
+    // O pattern exige pelo menos um caractere que não seja espaço
+    marca: { ...textoOpcional(40), pattern: '\\S' },
     modelo: texto(80),
     versao: textoOpcional(80),
     ano: { type: 'integer', minimum: 1950, maximum: 2100 },
@@ -114,7 +121,7 @@ const camposDoVeiculo = {
     fichaTecnica: { type: 'object' },
 } as const
 
-const obrigatorios = ['categoria', 'marca', 'modelo', 'ano', 'precoCentavos', 'fichaTecnica']
+const obrigatorios = ['categoria', 'modelo', 'ano', 'precoCentavos', 'fichaTecnica']
 
 // ---------- Entradas ----------
 
@@ -136,7 +143,7 @@ const entradaVeiculo = {
     additionalProperties: false,
     required: [...obrigatorios, 'cor'],
     properties: { ...camposDoVeiculo, cor: entradaCor },
-    allOf: [...fichaConformeCategoria, condicaoConformeCategoria],
+    allOf: [...fichaConformeCategoria, condicaoConformeCategoria, marcaConformeCategoria],
 } as const
 
 const edicaoVeiculo = {
@@ -144,7 +151,7 @@ const edicaoVeiculo = {
     additionalProperties: false,
     required: obrigatorios,
     properties: camposDoVeiculo,
-    allOf: [...fichaConformeCategoria, condicaoConformeCategoria],
+    allOf: [...fichaConformeCategoria, condicaoConformeCategoria, marcaConformeCategoria],
 } as const
 
 const alteracaoCor = {
@@ -234,7 +241,7 @@ const veiculoDoPainel = {
         id: { type: 'integer' },
         slug: { type: 'string' },
         categoria: { type: 'string' },
-        marca: { type: 'string' },
+        marca: { type: ['string', 'null'] },
         modelo: { type: 'string' },
         versao: { type: ['string', 'null'] },
         ano: { type: 'integer' },

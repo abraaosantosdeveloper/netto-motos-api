@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { erroDeNegocio } from '../../erros.js'
+import { normalizarMarca } from './categorias.js'
 import type { Categoria } from './categorias.js'
 import * as fotosNaNuvem from './cloudinary.js'
 import * as repositorio from './veiculo-repositorio.js'
@@ -115,7 +116,8 @@ export async function buscarVeiculo(id: number) {
 
 // O anúncio nasce com uma cor e as fotos dela. "Derivar" um modelo é isto também: o painel
 // pré-preenche o formulário com outro anúncio e cria um anúncio novo
-export async function cadastrarVeiculo({ cor, ...dados }: EntradaVeiculo) {
+export async function cadastrarVeiculo({ cor, ...entrada }: EntradaVeiculo) {
+    const dados = { ...entrada, marca: normalizarMarca(entrada.marca) }
     const primeiraCor = await criarCor(dados.categoria, cor)
     const slug = await gerarSlugUnico(dados)
 
@@ -135,7 +137,7 @@ export async function editarVeiculo(id: number, edicao: EdicaoVeiculo) {
     const promocaoFicariaMaior = atual.precoPromocionalCentavos !== null && atual.precoPromocionalCentavos >= edicao.precoCentavos
     if (promocaoFicariaMaior) throw regraViolada('O preço promocional deve ser menor que o preço normal')
 
-    return confirmarQueExiste(await repositorio.atualizar(id, edicao))
+    return confirmarQueExiste(await repositorio.atualizar(id, { ...edicao, marca: normalizarMarca(edicao.marca) }))
 }
 
 export async function excluirVeiculo(id: number) {

@@ -52,7 +52,8 @@ export type Condicao = 'seminova' | 'usada'
 type Base = {
     id: number
     slug: string
-    marca: string
+    // Slug da lista de marcas; em bike elétrica também pode ser um nome digitado ou null (não informada)
+    marca: string | null
     modelo: string
     versao: string | null
     ano: number

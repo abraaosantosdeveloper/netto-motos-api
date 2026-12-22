@@ -155,6 +155,17 @@ describe('GET /api/veiculos/:slug', () => {
         expect(preta.whatsapp[1].link).toMatch(/^https:\/\/wa\.me\/5581988880000\?text=.*cor%20Preta/)
     })
 
+    it('bike sem marca sai com marca null e o WhatsApp usa só o modelo', async () => {
+        await criarVeiculo({ categoria: 'bike_eletrica', marca: null, modelo: 'Scooter X', slug: 'scooter-x-2026', fichaTecnica: { autonomiaKm: 40 } })
+
+        const detalhe = (await app.inject({ method: 'GET', url: '/api/veiculos/scooter-x-2026' })).json()
+        const lista = (await app.inject({ method: 'GET', url: '/api/veiculos', query: { busca: 'scooter' } })).json()
+
+        expect(detalhe.marca).toBeNull()
+        expect(decodeURIComponent(detalhe.cores[0].whatsapp[0].link)).toContain('interesse no Scooter X, cor Preta')
+        expect(lista.itens[0].marca).toBeNull()
+    })
+
     it('esconde a promoção vencida', async () => {
         await criarVeiculo({ precoPromocionalCentavos: 800000, promocaoAte: ONTEM })
 

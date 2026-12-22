@@ -60,7 +60,7 @@ export const schemaFiltrosDaVitrine = {
 const propriedadesDoResumo = {
     slug: { type: 'string' },
     categoria: { type: 'string' },
-    marca: { type: 'string' },
+    marca: textoOuNulo,
     modelo: { type: 'string' },
     versao: textoOuNulo,
     ano: { type: 'integer' },
