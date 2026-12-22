@@ -5,7 +5,9 @@
 //   Se só a cor é nova, ela entra no mesmo anúncio. Se QUALQUER dado do modelo mudou, vira um anúncio novo.
 // Nenhuma cor entra sem foto. As fotos sobem antes ao Cloudinary, na pasta da categoria.
 import { adicionarCor, buscarVeiculo, criarVeiculo, salvarVeiculo } from './api.js'
-import { CAMPOS_DA_FICHA, CATEGORIAS, ehUsado, marcasDaCategoria, nomeDoVeiculo, temCondicao } from './catalogo.js'
+import {
+  CAMPOS_DA_FICHA, CATEGORIAS, OUTRA_MARCA, aceitaMarcaLivre, ehUsado, marcasDaCategoria, nomeDaMarca, nomeDoVeiculo, normalizarMarca, temCondicao,
+} from './catalogo.js'
 import { criar, criarAmostra, enquantoEnvia, porId } from './dom.js'
 import { montarCamposDaCor, montarGradeDeFotos } from './editor-de-cor.js'
 import { subirFoto } from './fotos.js'
@@ -61,9 +63,43 @@ function criarCampoDaFicha({ campo, rotulo, tipo, opcoes, opcional }, valor) {
   return criar('label', { class: 'field' }, [opcional ? `${rotulo} (opcional)` : rotulo, entrada])
 }
 
+const ficaSemMarca = () => aceitaMarcaLivre(campos.categoria.value) && campos['sem-marca'].checked
+
+/** "Outro" abre o campo de digitar; "Não informar a marca" desabilita os dois. Campo desabilitado não trava o envio. */
+function atualizarCamposDaMarca() {
+  const digitaAMarca = campos.marca.value === OUTRA_MARCA
+  campos.marca.disabled = ficaSemMarca()
+  campos['outra-marca'].disabled = ficaSemMarca() || !digitaAMarca
+  porId('campo-outra-marca').hidden = !digitaAMarca
+  porId('campo-sem-marca').hidden = !aceitaMarcaLivre(campos.categoria.value)
+}
+
+/** Marcas da categoria e, só na bike elétrica, "Outro" no fim da lista. */
+function mostrarMarcas(categoria, escolhida) {
+  const marcas = marcasDaCategoria(categoria)
+  campos.marca.replaceChildren(...opcoesDeLista(aceitaMarcaLivre(categoria) ? { ...marcas, [OUTRA_MARCA]: 'Outro' } : marcas, escolhida))
+  atualizarCamposDaMarca()
+}
+
+/** Marca do anúncio salvo: da lista, digitada (abre em "Outro") ou não informada (caixa marcada). */
+function preencherMarca({ categoria, marca }) {
+  const foiDigitada = aceitaMarcaLivre(categoria) && marca !== null && !Object.hasOwn(marcasDaCategoria(categoria), marca)
+  campos['sem-marca'].checked = marca === null
+  campos['outra-marca'].value = foiDigitada ? nomeDaMarca(marca) : ''
+  mostrarMarcas(categoria, foiDigitada ? OUTRA_MARCA : marca)
+}
+
+function lerMarca() {
+  if (ficaSemMarca()) return null
+  if (campos.marca.value !== OUTRA_MARCA) return campos.marca.value
+  const marca = normalizarMarca(campos['outra-marca'].value)
+  if (!marca) throw new Error('Digite a marca ou marque "Não informar a marca".')
+  return marca
+}
+
 /** A ficha e as marcas mudam com a categoria; a quilometragem só aparece para usados (moto e carro) e a condição só para moto usada. */
-function mostrarCamposDaCategoria(categoria, ficha = {}, marca = campos.marca.value) {
-  campos.marca.replaceChildren(...opcoesDeLista(marcasDaCategoria(categoria), marca))
+function mostrarCamposDaCategoria(categoria, ficha = {}) {
+  mostrarMarcas(categoria, campos.marca.value)
   porId('campos-ficha').replaceChildren(...CAMPOS_DA_FICHA[categoria].map((definicao) => criarCampoDaFicha(definicao, ficha[definicao.campo])))
   porId('campo-km').hidden = !ehUsado(categoria)
   porId('campo-condicao').hidden = !temCondicao(categoria)
@@ -92,7 +128,7 @@ function lerEdicao() {
   if (!(precoCentavos > 0)) throw new Error('Informe um preço maior que zero.')
   return {
     categoria,
-    marca: campos.marca.value,
+    marca: lerMarca(),
     modelo: campos.modelo.value.trim(),
     versao: campos.versao.value.trim() || null,
     ano: Number(campos.ano.value),
@@ -199,7 +235,8 @@ function preencher() {
   campos.condicao.value = veiculo?.condicao ?? 'seminova'
   campos.preco.value = veiculo ? centavosParaCampo(veiculo.precoCentavos) : ''
   campos.descricao.value = veiculo?.descricao ?? ''
-  mostrarCamposDaCategoria(categoria, veiculo?.fichaTecnica, veiculo?.marca)
+  mostrarCamposDaCategoria(categoria, veiculo?.fichaTecnica)
+  if (veiculo) preencherMarca(veiculo)
 
   const comCorNova = modo !== 'editar'
   porId('cartao-cor').hidden = !comCorNova
@@ -265,6 +302,8 @@ export function prepararFormulario() {
   formulario.addEventListener('input', mostrarDestino)
   formulario.addEventListener('change', mostrarDestino)
   campos.categoria.addEventListener('change', () => mostrarCamposDaCategoria(campos.categoria.value))
+  campos.marca.addEventListener('change', atualizarCamposDaMarca)
+  campos['sem-marca'].addEventListener('change', atualizarCamposDaMarca)
   porId('cancelar').addEventListener('click', () => aoTerminar(null))
   porId('voltar-lista').addEventListener('click', () => aoTerminar(null))
 }

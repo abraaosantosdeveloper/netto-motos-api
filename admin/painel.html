@@ -79,9 +79,16 @@
                 <label class="field">Categoria
                   <select name="categoria" required id="campo-categoria" aria-describedby="dica-categoria"></select>
                 </label>
-                <label class="field">Marca
-                  <select name="marca" required id="campo-marca"></select>
-                </label>
+                <div class="brand-field">
+                  <label class="field">Marca
+                    <select name="marca" required id="campo-marca"></select>
+                  </label>
+                  <!-- só bike elétrica: marca fora da lista ("Outro") ou não informada -->
+                  <label class="field" id="campo-outra-marca" hidden>Digite a Marca
+                    <input name="outra-marca" required maxlength="40" autocomplete="off" disabled />
+                  </label>
+                  <label class="check" id="campo-sem-marca" hidden><input name="sem-marca" type="checkbox" />Não informar a marca</label>
+                </div>
               </div>
               <p class="hint" id="dica-categoria" hidden></p>
             </div>

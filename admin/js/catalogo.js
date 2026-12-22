@@ -46,6 +46,20 @@ export const MARCAS_POR_CATEGORIA = {
 /** { slug: nome } só das marcas da categoria, na ordem da lista acima. */
 export const marcasDaCategoria = (categoria) => Object.fromEntries(MARCAS_POR_CATEGORIA[categoria].map((slug) => [slug, MARCAS[slug]]))
 
+/** Só bike elétrica aceita "Outro" (marca digitada) ou ficar sem marca (a API recusa nas outras categorias). */
+export const aceitaMarcaLivre = (categoria) => categoria === 'bike_eletrica'
+
+/** Valor da opção "Outro" na lista de marcas. Nunca vai para a API: quem vai é o texto digitado. */
+export const OUTRA_MARCA = 'outro'
+
+const mesmoTexto = (a, b) => a.toLowerCase() === b.toLowerCase()
+
+/** A mesma regra da API: marca da lista digitada à mão ("Honda") vira o slug dela; as outras ficam como foram digitadas. */
+export function normalizarMarca(texto) {
+  const digitada = texto.trim().replace(/\s+/g, ' ')
+  return Object.keys(MARCAS).find((slug) => mesmoTexto(slug, digitada) || mesmoTexto(MARCAS[slug], digitada)) ?? digitada
+}
+
 const COMBUSTIVEIS_DA_MOTO = { gasolina: 'Gasolina', flex: 'Flex' }
 const COMBUSTIVEIS_DO_CARRO = { flex: 'Flex', gasolina: 'Gasolina', etanol: 'Etanol', diesel: 'Diesel', hibrido: 'Híbrido', eletrico: 'Elétrico' }
 const PARTIDAS = { eletrica: 'Elétrica', pedal: 'Pedal', eletrica_e_pedal: 'Elétrica e pedal' }
@@ -86,9 +100,10 @@ export const CAMPOS_DA_FICHA = {
   ],
 }
 
+/** Marca digitada aparece como foi escrita; sem marca, null. */
 export const nomeDaMarca = (slug) => MARCAS[slug] ?? slug
 
-/** "Shineray Jet 125 SS" */
+/** "Shineray Jet 125 SS" (sem marca, só modelo e versão) */
 export const nomeDoVeiculo = (veiculo) => [nomeDaMarca(veiculo.marca), veiculo.modelo, veiculo.versao].filter(Boolean).join(' ')
 
 export const totalEmEstoque = (veiculo) => veiculo.cores.reduce((total, cor) => total + cor.quantidade, 0)
